@@ -36,7 +36,7 @@ input[type=color]{width:44px;height:44px;padding:2px;border:2px solid var(--line
 #lc{max-width:100%;touch-action:none;border-radius:8px;cursor:crosshair;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/16px 16px}
 #mon{margin:10px 0}
 #mon[hidden]{display:none}
-#tl{width:100%;height:80px;display:block;background:var(--panel);border:2px solid var(--line);border-radius:12px;touch-action:none;cursor:col-resize}
+#tl{width:100%;height:110px;display:block;background:var(--panel);border:2px solid var(--line);border-radius:12px;touch-action:none;cursor:col-resize}
 #bgl{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .bgl{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;transform-origin:0 0;pointer-events:none}
 select{font:inherit;font-weight:700;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);min-height:44px;max-width:210px}
@@ -118,8 +118,11 @@ select{font:inherit;font-weight:700;padding:10px;border:2px solid var(--line);bo
 <div class="panel" data-p="mon">
 <div id="monhint">Сначала запишите сцену, а здесь появится монтаж.</div>
 <div id="mon" hidden>
-  <div style="color:var(--muted);font-size:.9rem;margin:0 0 6px">Монтаж: проведите по полоске, чтобы выделить кусок. Вырезанное исчезнет вместе со звуком, а движения героев и камеры сдвинутся.</div>
+  <div style="color:var(--muted);font-size:.9rem;margin:0 0 6px">Монтаж: нажмите «Смотреть», в нужном месте «Стоп», и на полоске останется отметка. «Начало здесь» и «Конец здесь» ставят границы куска по отметке. Можно и провести по полоске пальцем. Два пальца или колесо мыши увеличивают полоску. Вырезанное исчезнет вместе со звуком, а движения героев и камеры сдвинутся.</div>
+  <div class="row"><button id="mplay">▶ Смотреть</button><button id="ma">[ Начало здесь</button><button id="mb">Конец здесь ]</button></div>
   <canvas id="tl"></canvas>
+  <div class="row"><button id="tlzo">🔍 −</button><button id="tlzi">🔍 +</button><button id="tlzr">Весь ролик</button><input type="range" id="tlpan" min="0" max="1000" value="0" style="display:none;flex:1 1 140px"></div>
+  <div id="tlinfo" style="color:var(--muted);font-size:.9rem;margin:4px 0"></div>
   <div class="row"><button id="cutsel" disabled>✂ Вырезать выделенное</button><button id="autop">🤫 Убрать паузы</button><button id="undo" disabled>↩ Отменить</button></div>
   <div class="row"><label class="field">Голос <select id="fxsel"><option value="hi">Тонкий мультяшный</option><option value="lo">Низкий</option><option value="robot">Робот</option><option value="radio">Радио / телефон</option><option value="echo">Эхо</option></select></label><label class="field">для <select id="fxwho"><option value="all">всех героев</option><option value="sel">выбранного героя</option></select></label><button id="fxgo">🎙 Применить к голосу</button></div>
   <div class="row"><button id="tips">💡 Советы по ролику</button></div>
@@ -206,17 +209,17 @@ function cardState(el){
 function loop(){
   const l=measure();let T=performance.now()-t0,cs=[null,0];
   if(mode==='play'){
-    const el=T,iM=introMs();
+    const el=T,iM=playOff?0:introMs();
     if(phase==='intro'&&el>=iM){phase='main';if(audioPend){audioPend=false;if(audioEl)audioEl.play().catch(()=>{audioEl=null})}}
     let t;
     if(phase==='intro')t=0;
     else if(phase==='outro')t=dur;
     else{
-      t=(audioEl&&!audioEl.paused)?audioEl.currentTime*1000:el-iM;
-      if(t>=dur){t=dur;if(outroMs()>0){phase='outro';outroT0=performance.now()}else if(tailDone()){stopPlay();return}}
+      t=(audioEl&&!audioEl.paused)?audioEl.currentTime*1000:el-iM+playOff;
+      if(t>=dur){t=dur;if(outroMs()>0&&!playOff){phase='outro';outroT0=performance.now()}else if(tailDone()){stopPlay();return}}
     }
     if(phase==='outro'&&performance.now()-outroT0>=outroMs()&&tailDone()){stopPlay();return}
-    for(const s of spk)if(s.t<=t)speaker=s.c;T=t;
+    for(const s of spk)if(s.t<=t)speaker=s.c;T=t;if(phase==='main')tlLast=t;
     chars.forEach(c=>{const p=at(c,t);if(p){c.x=p.x;c.y=p.y}});
     cs=cardState(el);
   }
@@ -276,10 +279,10 @@ function finishRec(){
 }
 function startPlay(){
   if(mode!=='idle'||!chars.length)return;
-  cardPrev=null;updPrevBtns();keepAwake(true);ensureCtx();mode='play';phase=introMs()>0?'intro':'main';outroT0=0;tailT0=0;audioPend=false;preloadCards();bg0={id:bgId,blob:bgBlob};$('#bgsel').disabled=true;$('#mus').disabled=true;$('#play').textContent='■ Стоп';$('#rec').disabled=true;$('#del').disabled=true;
+  cardPrev=null;updPrevBtns();keepAwake(true);ensureCtx();mode='play';phase=(introMs()>0&&!playOff)?'intro':'main';outroT0=0;tailT0=0;audioPend=false;preloadCards();bg0={id:bgId,blob:bgBlob};$('#bgsel').disabled=true;$('#mus').disabled=true;$('#play').textContent='■ Стоп';$('#rec').disabled=true;$('#del').disabled=true;
   chars.forEach(c=>{const p=at(c,0);if(p){c.x=p.x;c.y=p.y}});
   t0=performance.now();analyser=null;level=0;audioEl=null;
-  stopPrev();sfxIdx=0;
+  stopPrev();sfxIdx=playOff?sfxEv.findIndex(e=>e.t>=playOff):0;if(sfxIdx<0)sfxIdx=sfxEv.length;tlLast=playOff;
   bus=ctx.createGain();bus.connect(ctx.destination);
   if(exp){exp.dest=ctx.createMediaStreamDestination();bus.connect(exp.dest)}
   musG=ctx.createGain();musG.gain.value=music.vol;musG.connect(bus);
@@ -288,7 +291,7 @@ function startPlay(){
     audioEl=new Audio(audioURL);
     const src=ctx.createMediaElementSource(audioEl);analyser=ctx.createAnalyser();analyser.fftSize=512;
     src.connect(analyser);analyser.connect(bus);
-    if(exp)beginExport();if(introMs()>0)audioPend=true;else audioEl.play().catch(()=>{audioEl=null});
+    if(exp)beginExport();if(introMs()>0&&!playOff)audioPend=true;else{const po=playOff;try{audioEl.currentTime=po/1000}catch(e){}audioEl.addEventListener('loadedmetadata',()=>{if(po&&audioEl&&audioEl.currentTime<po/1000-.2)audioEl.currentTime=po/1000},{once:true});audioEl.play().catch(()=>{audioEl=null})}
   }
   cancelAnimationFrame(raf);loop();
 }
@@ -307,7 +310,7 @@ function stopPlay(){
   if(audioEl){audioEl.pause();audioEl=null}
   if(bus){try{bus.disconnect()}catch(e){}bus=null}musG=null;clearInterval(musTimer);
   mode='idle';analyser=null;level=0;chars.forEach(c=>place(c));
-  phase='main';audioPend=false;keepAwake(false);showCard(null,0);$('#play').textContent='▶ Смотреть';showBg({id:bgId,blob:bgBlob});fade.style.opacity=0;clearText();$('#bgsel').disabled=false;$('#mus').disabled=false;$('#rec').disabled=false;resetCam();drawTl(-1);refresh();
+  phase='main';audioPend=false;keepAwake(false);showCard(null,0);tlMark=Math.min(dur,tlLast);if(tlMark<100||tlMark>=dur-300)tlMark=null;setTimeout(()=>drawTl(-1),0);$('#play').textContent='▶ Смотреть';showBg({id:bgId,blob:bgBlob});fade.style.opacity=0;clearText();$('#bgsel').disabled=false;$('#mus').disabled=false;$('#rec').disabled=false;resetCam();drawTl(-1);refresh();
 }
 let PL=[];try{PL=JSON.parse(localStorage.getItem('multik_list')||'[]')}catch(e){}
 if(!PL.length)PL=[{id:'main',name:'Мой мультик'}];
@@ -423,7 +426,7 @@ function beginExport(){
   r.start(500);
   say('Идёт запись видео в реальном времени. Не переключайте вкладку и не гасите экран, пока не закончится.');
 }
-async function exportVideo(){
+async function exportVideo(){playOff=0;
   if(mode!=='idle')return;
   if($('#play').disabled){say('Сначала запишите сцену, потом можно сохранить видео.');return}
   let dl=(window.claude&&claude.use)?await claude.use('downloads'):null;
@@ -513,6 +516,7 @@ const NEAR=[[-20,200,420],[230,150,300],[400,220,460],[640,160,330],[820,200,400
 const room=(wall,floor,bed,bedD,bedL,rug)=>[
  [.2,SV(R(0,0,1600,660,wall)+R(0,640,1600,20,'#fff')+R(1090,110,320,270,'#fff')+R(1105,125,140,240,'#bfe6ff')+R(1255,125,140,240,'#bfe6ff'))],
  [.8,SV(R(0,660,1600,240,floor)+R(130,470,430,170,bed)+R(130,440,90,200,bedD)+R(150,500,380,60,bedL)+E(900,800,380,60,rug))]];
+const bld=(x,w,h,y0,c,wc)=>R(x,y0-h,w,h,c)+N(Math.floor((h-20)/70),r=>N(Math.floor((w-16)/55),k=>R(x+14+k*55,y0-h+18+r*70,28,40,wc,(r*7+k*3+(x%7))%5?.9:.35)));
 const BG=[
 {id:'lawn',name:'Лужайка',L:[
  [0,SV(G('#6ec6ff','#d8f1ff')+E(300,170,120,38,'#fff')+E(390,150,90,34,'#fff')+E(1150,230,140,42,'#fff')+E(1240,210,100,36,'#fff')+`<circle cx='1380' cy='130' r='62' fill='#ffe27a'/>`)],
@@ -558,7 +562,30 @@ const BG=[
  [0,SV(`<defs><pattern id='p' width='160' height='160' patternUnits='userSpaceOnUse'><rect width='160' height='160' fill='#0d1522'/><rect x='6' y='6' width='148' height='148' fill='#12203a' stroke='#1d3a63' stroke-width='3'/></pattern></defs><rect width='1600' height='900' fill='url(#p)'/>`+R(0,200,1600,6,'#27e0ff',.8)+R(0,640,1600,6,'#27e0ff',.8))],
  [.4,SV(R(640,260,320,440,'#0a0f1a')+R(790,260,20,440,'#27e0ff')+R(620,240,360,20,'#1d3a63')+R(1180,300,260,160,'#08323f')+N(6,i=>R(1200,320+i*22,40+(i*37)%160,10,'#27e0ff',.8)))],
  [.7,SV(R(80,240,170,460,'#1a2a47')+N(12,i=>R(100,270+i*36,20,10,i%3?'#27e0ff':'#ff3b6b'))+R(1350,240,170,460,'#1a2a47')+N(12,i=>R(1370,270+i*36,20,10,i%4?'#27e0ff':'#7dff6b')))],
- [1,SV(R(0,700,1600,200,'#101a2c')+R(0,700,1600,8,'#27e0ff')+N(10,i=>`<path d='M${800+(i-5)*40} 708L${800+(i-5)*300} 900' stroke='#1d3a63' stroke-width='3'/>`))]]}
+ [1,SV(R(0,700,1600,200,'#101a2c')+R(0,700,1600,8,'#27e0ff')+N(10,i=>`<path d='M${800+(i-5)*40} 708L${800+(i-5)*300} 900' stroke='#1d3a63' stroke-width='3'/>`))]]},
+{id:'office',name:'Офис',L:[
+ [0,SV(G('#eef2f7','#d3dbe6')+N(3,i=>{const x=130+i*500;return R(x,110,380,360,'#9fd5f7')+R(x,110,380,140,'#c4e8ff')+city([[x+10,60,120],[x+80,70,170],[x+170,60,100],[x+240,80,150],[x+330,40,90]],470,'#6b8fb5')+`<rect x='${x}' y='110' width='380' height='360' fill='none' stroke='#fff' stroke-width='14'/><path d='M${x+190} 110V470' stroke='#fff' stroke-width='8'/>`})+R(0,470,1600,14,'#b8c2d0'))],
+ [.5,SV(N(3,i=>{const x=90+i*520;return R(x,560,360,16,'#9b7653')+R(x+20,576,16,120,'#7d5d40')+R(x+324,576,16,120,'#7d5d40')+R(x+110,440,140,100,'#2a3140')+R(x+118,448,124,78,'#7fd0ff')+R(x+170,540,20,20,'#2a3140')+E(x+300,548,22,12,'#fff')}))],
+ [1,SV(R(0,700,1600,200,'#8e94a8')+R(0,700,1600,10,'#767d92')+N(8,i=>R(i*200,710,4,190,'#767d92',.5))+R(40,640,44,62,'#b5651d')+E(62,610,52,62,'#3f9a4d')+E(30,640,28,40,'#4cb35c')+R(1500,640,44,62,'#b5651d')+E(1522,610,52,62,'#3f9a4d'))]]},
+{id:'street',name:'Городская улица',L:[
+ [0,SV(G('#8fd3ff','#e8f7ff')+E(300,150,120,36,'#fff')+E(380,132,80,30,'#fff')+E(1200,210,140,40,'#fff')+E(1290,190,90,32,'#fff'))],
+ [.25,SV(city([[0,160,300],[170,120,380],[300,180,260],[490,140,340],[640,200,300],[850,130,400],[990,170,280],[1170,150,360],[1330,200,300],[1540,100,330]],700,'#aebcd0'))],
+ [.5,SV(bld(0,260,420,700,'#e8b86d','#fff3c4')+bld(270,220,520,700,'#c97b63','#ffe9d6')+bld(500,300,360,700,'#7da3c9','#e6f3ff')+bld(810,240,480,700,'#d9d2a0','#ffffff')+bld(1060,280,400,700,'#a67db0','#f1e0f7')+bld(1350,250,460,700,'#e8b86d','#fff3c4'))],
+ [1,SV(R(0,700,1600,70,'#cfcfcf')+R(0,700,1600,6,'#b0b0b0')+R(0,770,1600,130,'#4a4d57')+N(8,i=>R(40+i*200,830,110,10,'#f2f2f2'))+N(3,i=>R(220+i*560,470,10,240,'#3c4048')+R(190+i*560,455,80,12,'#3c4048')+E(190+i*560,470,16,10,'#ffe9a0')))]]},
+{id:'cafe',name:'Кафе',L:[
+ [0,SV(G('#f0d9b5','#d9b98a')+N(16,i=>R(i*100,0,3,600,'#c9a574',.5))+R(560,120,480,340,'#bfe6ff')+`<rect x='560' y='120' width='480' height='340' fill='none' stroke='#7a4e2d' stroke-width='14'/><path d='M800 120V460M560 290H1040' stroke='#7a4e2d' stroke-width='8'/>`+N(8,i=>R(540+i*65,70,65,50,i%2?'#e85d5d':'#ffffff'))+N(3,i=>{const x=200+i*600;return R(x-2,0,4,120,'#3a2a1d')+P(`M${x-50} 175Q${x} 100 ${x+50} 175Z`,'#e0a03c')+E(x,178,40,8,'#ffe9a0')}))],
+ [.5,SV(R(0,520,1600,24,'#6b4528')+R(0,544,1600,200,'#8a5a36')+R(1100,420,200,100,'#444444')+R(1130,440,60,50,'#c0c0c0')+N(4,i=>R(300+i*60,490,30,30,'#ffffff'))+R(60,330,300,14,'#6b4528')+N(5,i=>R(80+i*55,290,36,40,['#e85d5d','#f2c14e','#5ccf6b','#4ab3ff','#c77dff'][i])))],
+ [1,SV(R(0,740,1600,160,'#6b4a30')+N(12,i=>R(i*140,740,3,160,'#5a3d27',.7))+R(0,736,1600,8,'#4e3420'))]]},
+{id:'cpark',name:'Городской парк',L:[
+ [0,SV(G('#a6dcff','#eaf8ff')+`<circle cx='1360' cy='140' r='60' fill='#ffe27a'/>`+E(320,160,120,36,'#fff')+E(1000,210,140,40,'#fff'))],
+ [.2,SV(city([[0,150,260],[160,120,340],[290,170,230],[470,130,300],[610,190,260],[820,120,350],[950,160,240],[1120,140,320],[1270,190,270],[1470,130,300]],640,'#b9c9d8'))],
+ [.45,SV(N(9,i=>R(60+i*190,500,16,170,'#6b4a2b')+E(68+i*190,470,72,84,i%2?'#3aa35c':'#2f8f4e')))],
+ [1,SV(R(0,650,1600,250,'#6fbf5f')+P('M500 900Q700 760 760 650H860Q900 760 1100 900Z','#d9c49a')+R(100,720,200,12,'#7a4e2d')+R(110,690,180,10,'#7a4e2d')+R(120,732,10,40,'#4a2f1a')+R(270,732,10,40,'#4a2f1a')+R(1400,470,10,240,'#3c4048')+E(1405,462,22,14,'#ffe9a0'))]]},
+{id:'nstreet',name:'Улица ночью',L:[
+ [0,SV(G('#0b1030','#3a2a6b')+stars(50,11)+`<circle cx='1300' cy='130' r='56' fill='#fff6d6'/>`)],
+ [.25,SV(city([[0,160,300],[170,120,380],[300,180,260],[490,140,340],[640,200,300],[850,130,400],[990,170,280],[1170,150,360],[1330,200,300],[1540,100,330]],700,'#1a1a3d'))],
+ [.5,SV(bld(0,260,420,700,'#22224d','#ffd86b')+bld(270,220,520,700,'#2a2058','#ffd86b')+bld(500,300,360,700,'#1d2a55','#ffe9a0')+bld(810,240,480,700,'#2a2a5c','#ffd86b')+bld(1060,280,400,700,'#241e50','#ffe9a0')+bld(1350,250,460,700,'#22224d','#ffd86b'))],
+ [1,SV(R(0,700,1600,70,'#2e2e4a')+R(0,700,1600,6,'#3d3d5e')+R(0,770,1600,130,'#1d1d33')+N(8,i=>R(40+i*200,830,110,10,'#c9c9e0'))+N(3,i=>R(220+i*560,470,10,240,'#555566')+R(190+i*560,455,80,12,'#555566')+E(190+i*560,490,90,70,'#ffe9a0',.18)+E(190+i*560,470,16,10,'#fff3c4')))]]}
 ];
 
 const CARDS=[
@@ -1087,6 +1114,7 @@ $('#pjfile').addEventListener('change',async e=>{
   }catch(x){say('Не получилось открыть этот файл. Нужен файл проекта, который сохранила эта же страница.')}
 });
 let hist=[],tlBuf=null,tlPk=null,selR=null,tlCol=null,tlDrag=null;
+let tlMark=null,tlA=null,tlB=null,tlZ=1,tlV0=0,tlMx=.02,tlLast=0,playOff=0,tlPtrs=new Map(),tlPinch=null,tlMoved=false,tlSX=0;
 function wavBlob(chs,sr){
   const n=chs[0].length,nc=chs.length,buf=new ArrayBuffer(44+n*nc*2),v=new DataView(buf);
   const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
@@ -1106,31 +1134,98 @@ async function tlRefresh(){
       const d=tlBuf.getChannelData(0),n=d.length;tlPk=new Float32Array(1000);let mx=.02;
       for(let i=0;i<1000;i++){const s=Math.floor(i*n/1000),e=Math.floor((i+1)*n/1000),st=Math.max(1,(e-s)>>6);let m=0;
         for(let j=s;j<e;j+=st)m=Math.max(m,Math.abs(d[j]));tlPk[i]=m;mx=Math.max(mx,m)}
-      for(let i=0;i<1000;i++)tlPk[i]/=mx;
+      tlMx=mx;for(let i=0;i<1000;i++)tlPk[i]/=mx;
     }
   }
-  selR=null;$('#cutsel').disabled=true;$('#undo').disabled=!hist.length;drawTl(-1);
+  selR=null;tlA=tlB=null;tlMark=null;tlZ=1;tlV0=0;$('#cutsel').disabled=true;$('#undo').disabled=!hist.length;drawTl(-1);
 }
+const tlView=()=>{const vis=dur/tlZ;return[tlV0,tlV0+vis,vis]};
+function tlSetZoom(z,anchorT,frac){z=Math.max(1,Math.min(60,z));const vis=dur/z;tlZ=z;tlV0=Math.max(0,Math.min(dur-vis,anchorT-frac*vis))}
+const fmtT=t=>(t/1000).toFixed(2)+' с';
 function drawTl(pt){
-  const cv=$('#tl');if(!cv||$('#mon').hidden)return;
+  const cv=$('#tl');if(!cv||$('#mon').hidden||!dur)return;
   const C=tlCol||{ink:'#000',acc:'#f50',mut:'#888'},dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
   if(!W)return;
+  if(pt>=0&&tlZ>1){const[v0,v1,vis]=tlView();if(pt<v0||pt>v1)tlV0=Math.max(0,Math.min(dur-vis,pt-vis*.1))}
+  const[v0,v1,vis]=tlView();
   if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-  const X=t=>t/Math.max(1,dur)*W;
+  const X=t=>(t-v0)/vis*W;
   g.fillStyle=C.mut;
-  if(tlPk){for(let x=0;x<W;x++){const h=Math.max(2,tlPk[Math.min(999,Math.floor(x/W*1000))]*H*.8);g.fillRect(x,(H-h)/2,1,h)}}
+  if(tlBuf){const d=tlBuf.getChannelData(0),n=d.length;
+    for(let x=0;x<W;x++){const s0=Math.floor((v0+x/W*vis)/dur*n),e0=Math.min(n,Math.max(s0+1,Math.floor((v0+(x+1)/W*vis)/dur*n))),st=Math.max(1,(e0-s0)>>5);let m=0;
+      for(let j=s0;j<e0;j+=st){const v=Math.abs(d[j]);if(v>m)m=v}
+      const h=Math.max(2,Math.min(1,m/tlMx)*H*.8);g.fillRect(x,(H-h)/2,1,h)}}
   else g.fillRect(0,H/2-1,W,2);
-  if(selR){g.fillStyle=C.acc;g.globalAlpha=.3;g.fillRect(X(selR[0]),0,X(selR[1])-X(selR[0]),H);g.globalAlpha=1;g.fillRect(X(selR[0]),0,2,H);g.fillRect(X(selR[1])-2,0,2,H)}
+  if(selR){const x0=Math.max(0,X(selR[0])),x1=Math.min(W,X(selR[1]));if(x1>x0){g.fillStyle=C.acc;g.globalAlpha=.3;g.fillRect(x0,0,x1-x0,H);g.globalAlpha=1}}
+  g.fillStyle=C.acc;
+  if(tlA!==null)g.fillRect(X(tlA)-1,0,3,H);
+  if(tlB!==null)g.fillRect(X(tlB)-2,0,3,H);
   g.fillStyle=C.ink;
   camEv.forEach(e=>g.fillRect(X(e.t)-1,0,2,6));shakes.forEach(t=>g.fillRect(X(t)-1,0,2,6));sfxEv.forEach(e=>g.fillRect(X(e.t)-1,H/2-3,2,6));
   chars.forEach(c=>c.mv.forEach(e=>g.fillRect(X(e.t)-1,H-6,2,6)));
+  const steps=[.1,.2,.5,1,2,5,10,15,30,60],st2=steps.find(q=>q*1000/vis*W>=70)||60;
+  g.font='10px sans-serif';g.textBaseline='alphabetic';
+  for(let t=Math.ceil(v0/(st2*1000))*st2*1000;t<=v1;t+=st2*1000){const x=X(t);g.fillStyle=C.mut;g.fillRect(x,H-14,1,8);g.fillStyle=C.ink;g.fillText((t/1000).toFixed(st2<1?1:0),x+3,H-16)}
+  if(tlMark!==null){const x=X(tlMark);g.fillStyle=C.ink;for(let y=0;y<H;y+=8)g.fillRect(x-1,y,2,4);g.beginPath();g.moveTo(x-7,0);g.lineTo(x+7,0);g.lineTo(x,10);g.fill()}
   if(pt>=0){g.fillStyle=C.acc;g.fillRect(X(pt)-1,0,2,H)}
+  const mb=$('#mplay'),lab=mode==='play'?'■ Стоп':(tlMark!==null&&tlMark>200&&tlMark<dur-300?'▶ С отметки':'▶ Смотреть');
+  if(mb.textContent!==lab)mb.textContent=lab;
+  $('#cutsel').disabled=!selR||mode!=='idle';
+  const pan=$('#tlpan');pan.style.display=tlZ>1?'':'none';if(tlZ>1&&dur-vis>0)pan.value=Math.round(tlV0/(dur-vis)*1000);
+  const inf=[];if(tlMark!==null)inf.push('Отметка: '+fmtT(tlMark));
+  if(selR)inf.push('Выделено: '+fmtT(selR[0])+' – '+fmtT(selR[1])+' (длина '+fmtT(selR[1]-selR[0])+')');
+  else if(tlA!==null)inf.push('Начало: '+fmtT(tlA)+', теперь отметьте конец');else if(tlB!==null)inf.push('Конец: '+fmtT(tlB)+', теперь отметьте начало');
+  if(tlZ>1)inf.push('Масштаб ×'+tlZ.toFixed(1));
+  $('#tlinfo').textContent=inf.join('  ·  ');
 }
-const tlT=e=>{const r=$('#tl').getBoundingClientRect();return Math.max(0,Math.min(dur,(e.clientX-r.left)/r.width*dur))};
-$('#tl').addEventListener('pointerdown',e=>{if(mode!=='idle')return;e.preventDefault();$('#tl').setPointerCapture(e.pointerId);tlDrag=tlT(e);selR=null;$('#cutsel').disabled=true;drawTl(-1)});
-$('#tl').addEventListener('pointermove',e=>{if(tlDrag===null)return;const t=tlT(e);selR=[Math.min(tlDrag,t),Math.max(tlDrag,t)];drawTl(-1)});
-$('#tl').addEventListener('pointerup',()=>{if(tlDrag===null)return;tlDrag=null;if(selR&&selR[1]-selR[0]<100)selR=null;$('#cutsel').disabled=!selR;drawTl(-1)});
+const tlT=e=>{const r=$('#tl').getBoundingClientRect(),[v0,,vis]=tlView();return Math.max(0,Math.min(dur,v0+(e.clientX-r.left)/r.width*vis))};
+const tlCv=$('#tl');
+tlCv.addEventListener('pointerdown',e=>{
+  if(mode!=='idle')return;e.preventDefault();tlCv.setPointerCapture(e.pointerId);tlPtrs.set(e.pointerId,e.clientX);
+  if(tlPtrs.size===2){tlDrag=null;const xs=[...tlPtrs.values()],r=tlCv.getBoundingClientRect();tlPinch={d:Math.abs(xs[0]-xs[1])||1,z:tlZ,anchor:tlV0+(((xs[0]+xs[1])/2-r.left)/r.width)*(dur/tlZ)};return}
+  tlDrag=tlT(e);tlSX=e.clientX;tlMoved=false;
+});
+tlCv.addEventListener('pointermove',e=>{
+  if(!tlPtrs.has(e.pointerId))return;tlPtrs.set(e.pointerId,e.clientX);
+  if(tlPinch&&tlPtrs.size===2){
+    const xs=[...tlPtrs.values()],r=tlCv.getBoundingClientRect(),d=Math.abs(xs[0]-xs[1])||1,frac=((xs[0]+xs[1])/2-r.left)/r.width;
+    tlSetZoom(tlPinch.z*d/tlPinch.d,tlPinch.anchor,frac);drawTl(-1);return;
+  }
+  if(tlDrag===null)return;
+  if(Math.abs(e.clientX-tlSX)>6)tlMoved=true;if(!tlMoved)return;
+  const t=tlT(e);selR=[Math.min(tlDrag,t),Math.max(tlDrag,t)];tlA=selR[0];tlB=selR[1];drawTl(-1);
+});
+const tlUp=e=>{
+  tlPtrs.delete(e.pointerId);if(tlPtrs.size<2)tlPinch=null;
+  if(tlDrag===null)return;
+  if(!tlMoved)tlMark=tlT(e);
+  else if(selR&&selR[1]-selR[0]<100){selR=null;tlA=tlB=null}
+  tlDrag=null;drawTl(-1);
+};
+tlCv.addEventListener('pointerup',tlUp);tlCv.addEventListener('pointercancel',tlUp);
+tlCv.addEventListener('wheel',e=>{
+  if(mode!=='idle'||!dur)return;e.preventDefault();
+  const r=tlCv.getBoundingClientRect(),frac=(e.clientX-r.left)/r.width,[v0,,vis]=tlView();
+  if(e.shiftKey)tlV0=Math.max(0,Math.min(dur-vis,tlV0+e.deltaY/r.width*vis));
+  else tlSetZoom(tlZ*(e.deltaY<0?1.25:.8),v0+frac*vis,frac);
+  drawTl(-1);
+},{passive:false});
+function tlBtnZoom(f){
+  if(!dur)return;const[v0,,vis]=tlView(),a=tlMark!==null?tlMark:(selR?(selR[0]+selR[1])/2:v0+vis/2);
+  let fr=(a-v0)/vis;if(fr<0||fr>1)fr=.5;tlSetZoom(f?tlZ*f:1,a,f?fr:0);drawTl(-1);
+}
+$('#tlzi').addEventListener('click',()=>tlBtnZoom(2));$('#tlzo').addEventListener('click',()=>tlBtnZoom(.5));$('#tlzr').addEventListener('click',()=>tlBtnZoom(0));
+$('#tlpan').addEventListener('input',e=>{const[,,vis]=tlView();tlV0=e.target.value/1000*(dur-vis);drawTl(-1)});
+const tlCur=()=>mode==='play'?tlLast:tlMark;
+$('#ma').addEventListener('click',()=>{const c=tlCur();if(c==null){say('Сначала нажмите на полоску или остановите просмотр в нужном месте.');return}
+  tlA=c;if(tlB!==null&&tlB-tlA<100)tlB=null;selR=tlB!==null?[tlA,tlB]:null;drawTl(-1)});
+$('#mb').addEventListener('click',()=>{const c=tlCur();if(c==null){say('Сначала нажмите на полоску или остановите просмотр в нужном месте.');return}
+  tlB=c;if(tlA!==null&&tlB-tlA<100)tlA=null;selR=tlA!==null?[tlA,tlB]:null;drawTl(-1)});
+$('#mplay').addEventListener('click',()=>{
+  if(mode==='play'){stopPlay();return}if(mode!=='idle')return;
+  playOff=(tlMark!==null&&tlMark>200&&tlMark<dur-300)?tlMark:0;startPlay();
+});
 function snap(){return{items:chars.map(c=>({c,kf:c.kf.map(k=>({...k})),mv:c.mv.map(k=>({...k})),fl:(c.fl||[]).map(k=>({...k}))})),spk:spk.map(s=>({t:s.t,c:s.c})),camEv:camEv.map(e=>({...e,from:{...e.from}})),shakes:shakes.slice(),bgEv:bgEv.map(e=>({...e})),sfxEv:sfxEv.map(e=>({...e})),musEv:musEv.map(e=>({...e})),txtEv:txtEv.map(e=>({...e})),dur,audio:audioBlob}}
 async function applyCuts(ranges){
   if(!ranges.length||mode!=='idle')return;
@@ -1188,7 +1283,7 @@ $('#undo').addEventListener('click',async()=>{
   await tlRefresh();save();say('Монтаж отменён.');
 });
 $('#rec').addEventListener('click',()=>{mode==='rec'?stopRec():mode==='idle'&&startRec()});
-$('#play').addEventListener('click',()=>{mode==='play'?stopPlay():startPlay()});
+$('#play').addEventListener('click',()=>{playOff=0;mode==='play'?stopPlay():startPlay()});
 init();
 </script>
 </body>
