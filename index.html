@@ -108,7 +108,7 @@ select{font:inherit;font-weight:700;padding:10px;border:2px solid var(--line);bo
 </div>
 <div class="panel" data-p="bg"><div class="row"><label class="field">Фон <select id="bgsel"></select> <input id="bg" type="color" value="#3b7bd8" title="Цвет фона"><input id="bgfile" type="file" accept="image/*"></label></div>
 <div class="row"><label class="field"><input type="checkbox" id="spon" class="con"> <b>✂️ Разделённый экран</b> (два фона)</label></div>
-<div class="row" id="sprow" hidden><label class="field">Фон справа <select id="spbg"></select><input type="color" id="spcol" value="#e8b86d" title="Цвет фона справа"></label><label class="field">Линия <select id="spst"><option value="zig">Зубчатая, как в комиксах</option><option value="diag">Косая</option><option value="straight">Прямая</option></select></label><label class="field">Положение <input type="range" id="sppos" min="25" max="75" value="50"></label></div></div>
+<div class="row" id="sprow" hidden><label class="field">Фон справа <select id="spbg"></select><input type="color" id="spcol" value="#e8b86d" title="Цвет фона справа"><input id="spfile" type="file" accept="image/*"></label><label class="field">Линия <select id="spst"><option value="zig">Зубчатая, как в комиксах</option><option value="diag">Косая</option><option value="straight">Прямая</option></select></label><label class="field">Положение <input type="range" id="sppos" min="25" max="75" value="50"></label></div></div>
 <div class="panel" data-p="rec">
 <div class="row">
   <button id="rec" class="main">● Записать</button>
@@ -133,6 +133,29 @@ select{font:inherit;font-weight:700;padding:10px;border:2px solid var(--line);bo
   <button id="msp" class="cam" disabled>🌀 Покрутиться</button>
   <button id="mhd" class="cam" disabled>🙈 Спрятаться</button>
   <button id="mpk" class="cam" disabled>👀 Выглянуть</button>
+</div>
+<div class="row">
+  <span style="color:var(--muted);font-weight:700">Погода:</span>
+  <button class="cam wx" data-wx="rain" disabled>🌧 Дождь</button>
+  <button class="cam wx" data-wx="snow" disabled>❄️ Снег</button>
+  <button class="cam wx" data-wx="leaf" disabled>🍂 Листопад</button>
+  <button class="cam wx" data-wx="fly" disabled>✨ Светлячки</button>
+  <button class="cam wx" data-wx="storm" disabled>⛈ Гроза</button>
+  <button class="cam wx" data-wx="off" disabled>☀️ Без погоды</button>
+  <button id="bolt" class="cam" disabled>⚡ Молния</button>
+  <span style="color:var(--muted);font-weight:700">Свет:</span>
+  <button class="cam li" data-li="morning" disabled>🌅 Утро</button>
+  <button class="cam li" data-li="day" disabled>🌞 День</button>
+  <button class="cam li" data-li="sunset" disabled>🌇 Закат</button>
+  <button class="cam li" data-li="night" disabled>🌙 Ночь</button>
+  <button class="cam li" data-li="cloudy" disabled>☁️ Пасмурно</button>
+</div>
+<div class="row">
+  <span style="color:var(--muted);font-weight:700">Передний план (проезжает быстрее фона):</span>
+  <button class="cam fg" data-fg="bush" disabled>🌿 Кусты</button>
+  <button class="cam fg" data-fg="trunk" disabled>🌲 Стволы</button>
+  <button class="cam fg" data-fg="lamp" disabled>💡 Фонари</button>
+  <button class="cam fg" data-fg="off" disabled>⛔ Убрать</button>
 </div>
 <div class="row">
   <button id="mlu" class="cam" disabled>⚔️ Выпад</button>
@@ -164,7 +187,7 @@ select{font:inherit;font-weight:700;padding:10px;border:2px solid var(--line);bo
   <button class="cam ic" data-ic="em" data-em="🤔" disabled>🤔</button>
   <button class="cam ic" data-ic="em" data-em="😴" disabled>😴</button>
 </div>
-<div class="row"><input id="say" placeholder="Текст реплики или титра" maxlength="120"><button id="bubb" class="cam" disabled>💬 Облачко</button><button id="subb" class="cam" disabled>📝 Титр</button><label class="field"><input type="checkbox" id="asr"> 🎤 Облачка из голоса (пробное)</label></div>
+<div class="row"><input id="say" placeholder="Текст реплики или титра" maxlength="120"><button id="bubb" class="cam" disabled>💬 Облачко</button><button id="subb" class="cam" disabled>📝 Титр</button><label class="field"><input type="checkbox" id="asr"> 🎤 Облачка из голоса (пробное)</label><button id="asrtest">🔍 Проверить распознавание речи</button><span id="asrst" style="font-weight:700;flex:1 1 220px"></span></div>
 <div class="row"><textarea id="script" rows="3" class="cin" placeholder="Реплики по одной в строке. Цифра с двоеточием показывает, над каким героем облачко, например:&#10;1: Привет, это я!&#10;2: А ты кто?" style="flex:1 1 100%"></textarea></div>
 <div class="row"><button id="snext" class="cam" disabled>⏭ Следующая реплика</button><label class="field"><select id="scmode"><option value="bub">Облачко</option><option value="sub">Титр</option></select></label><button id="srst">↺ С начала</button></div>
 <div class="row" id="facerow"></div>
@@ -188,7 +211,7 @@ select{font:inherit;font-weight:700;padding:10px;border:2px solid var(--line);bo
 </div>
 </div>
 <div class="panel" data-p="cards"><div id="cardsui"></div><div style="color:var(--muted);font-size:.9rem">Заставки показываются при просмотре и в сохранённом видео (перед сценой и после неё), во время записи их нет. Голос и сцена начинаются после начальной заставки; музыка играет и на заставках.</div></div>
-<div class="panel" data-p="proj"><div style="color:var(--muted);font-size:.85rem;margin-bottom:6px">Версия приложения: 37</div>
+<div class="panel" data-p="proj"><div style="color:var(--muted);font-size:.85rem;margin-bottom:6px">Версия приложения: 41</div>
 <div class="row"><label class="field">Формат <select id="fmt"><option value="h">Горизонтальный 16:9 (обычное видео)</option><option value="v">Вертикальный 9:16 (YouTube Shorts)</option></select></label></div><div class="row"><label class="field">Мультик <select id="pjsel"></select></label><input id="pjname" class="cin" placeholder="Название" maxlength="40"><button id="pjren">✎ Переименовать</button><button id="pjadd">＋ Ещё мультик</button><button id="pjdel">🗑 Удалить</button></div>
 <div class="row"><label class="field"><input type="checkbox" id="shon" checked> Тени под героями</label></div>
 <div class="row"><button id="pjsave">📦 Сохранить проект файлом</button><button id="pjload">📂 Открыть проект из файла</button><input id="pjfile" type="file" accept=".json,application/json"><button id="new">Новый проект</button></div><div style="color:var(--muted);font-size:.9rem">Файл проекта можно перенести на другое устройство: герои, фон, запись, музыка и монтаж сохраняются внутри.</div></div>
@@ -284,7 +307,8 @@ function loop(){
     cs=cardState(el);
   }
   if(mode==='play'&&phase!=='intro'){while(sfxIdx<sfxEv.length&&sfxEv[sfxIdx].t<=T){playSfx(sfxEv[sfxIdx].id,bus);sfxIdx++}
-    while(musIdx<musEv.length&&musEv[musIdx].t<=T){switchMusic(musEv[musIdx]);musIdx++}}
+    while(musIdx<musEv.length&&musEv[musIdx].t<=T){switchMusic(musEv[musIdx]);musIdx++}
+    ambUpdate(T);while(boltIdx<bolts.length&&bolts[boltIdx]<=T){playThunder(bus,.3+wxh(boltIdx,4)*.6);boltIdx++}}
   showBg(bgTarget(T));fade.style.opacity=fadeAt(T);updText(T);if(mode==='play')applyZ(T);fxDom(T);
   curT=T;chars.forEach(c=>place(c,c===speaker?l:0,c===speaker));applyCam(T);
   if(exp&&exp.rec){drawFrame(T,l);if(cs[0])drawCard(exp.cx,exp.cv.width,exp.cv.height,cs[0],cs[1])}
@@ -345,6 +369,7 @@ function startPlay(){
   stopPrev();sfxIdx=playOff?sfxEv.findIndex(e=>e.t>=playOff):0;if(sfxIdx<0)sfxIdx=sfxEv.length;tlLast=playOff;
   bus=ctx.createGain();bus.connect(ctx.destination);
   if(exp){exp.dest=ctx.createMediaStreamDestination();bus.connect(exp.dest)}
+  ambStart();bolts=boltList((dur||0)+500);boltIdx=bolts.findIndex(b=>b>=playOff);if(boltIdx<0)boltIdx=bolts.length;
   musG=ctx.createGain();musG.gain.value=music.vol;musG.connect(bus);
   segG=ctx.createGain();segG.connect(musG);musIdx=0;startMusic(segG,ctx.currentTime+.05,(dur+introMs()+outroMs())/1000+2);
   if(audioURL){
@@ -368,7 +393,7 @@ function stopPlay(){
     if(x.rec.state!=='inactive')x.rec.stop();
   }else exp=null;
   if(audioEl){audioEl.pause();audioEl=null}
-  if(bus){try{bus.disconnect()}catch(e){}bus=null}musG=null;clearInterval(musTimer);
+  ambStop();if(bus){try{bus.disconnect()}catch(e){}bus=null}musG=null;clearInterval(musTimer);
   mode='idle';analyser=null;level=0;chars.forEach(c=>place(c));
   phase='main';audioPend=false;keepAwake(false);showCard(null,0);chars.forEach(c=>c.img.style.zIndex='');fxDom(-1);tlMark=Math.min(dur,tlLast);if(tlMark<100||tlMark>=dur-300)tlMark=null;setTimeout(()=>drawTl(-1),0);$('#play').textContent='▶ Смотреть';showBg({id:bgId,blob:bgBlob});fade.style.opacity=0;clearText();$('#bgsel').disabled=false;$('#mus').disabled=false;$('#rec').disabled=false;resetCam();drawTl(-1);refresh();
 }
@@ -1006,6 +1031,7 @@ function drawPeace(cx,r){
   cx.restore();
 }
 function drawFx(cx,W,H,t){
+  drawAtmo(cx,W,H,t);
   for(const e of fxEv){
     const f=t-e.t;if(f<0||f>=e.dur)continue;const u=f/e.dur;
     if(e.k==='fight'){const R=Math.max(W*.12,(e.R||.25)*W*.9);fxCloud(cx,e.x*W,e.y*H,R,u,e.t);fxWords(cx,e.x*W,e.y*H,R,f)}
@@ -1024,7 +1050,7 @@ function drawFx(cx,W,H,t){
 const fxcv=document.createElement('canvas');fxcv.id='fxcv';world.insertBefore(fxcv,shl.nextSibling);
 let fxOn=false;
 function fxDom(T){
-  const act=T>=0&&fxEv.some(e=>T>=e.t&&T<e.t+e.dur);
+  const act=T>=0&&(fxEv.some(e=>T>=e.t&&T<e.t+e.dur)||fxActive(T));
   if(!act){if(fxOn){const g=fxcv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,fxcv.width,fxcv.height);fxOn=false}return}
   const W=world.clientWidth,H=world.clientHeight,dpr=window.devicePixelRatio||1;
   if(fxcv.width!==Math.round(W*dpr)||fxcv.height!==Math.round(H*dpr)){fxcv.width=Math.round(W*dpr);fxcv.height=Math.round(H*dpr)}
@@ -1043,6 +1069,180 @@ function nearestHero(c,t){
   return best;
 }
 const recNow=()=>performance.now()-t0;
+/* Атмосфера: погода (fxEv k:'wx'), освещение ('li'), передний план ('fg'), молния ('bolt'). Рисуется в drawFx, поэтому одинаково на экране и в видео */
+const WXNAME={rain:'Дождь',snow:'Снег',leaf:'Листопад',fly:'Светлячки',storm:'Гроза'};
+const FGNAME={bush:'Кусты',trunk:'Стволы деревьев',lamp:'Фонари'};
+const TINTS={day:[0,0,0,0],morning:[255,225,190,.22],sunset:[255,110,40,.30],night:[8,16,70,.50],cloudy:[100,110,125,.28]};
+const wxh=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
+function stAt(k,t,fade){
+  let last=null;for(const e of fxEv)if(e.k===k&&e.t<=t&&(!last||e.t>=last.t))last=e;
+  if(!last)return null;
+  if(last.kind!=='off')return{kind:last.kind,a:Math.min(1,(t-last.t)/fade)};
+  let pv=null;for(const e of fxEv)if(e.k===k&&e.t<last.t&&e.kind!=='off'&&(!pv||e.t>=pv.t))pv=e;
+  if(!pv)return null;const a=1-(t-last.t)/fade;return a>0?{kind:pv.kind,a}:null;
+}
+const wxState=t=>stAt('wx',t,1000),fgState=t=>stAt('fg',t,800);
+function tintState(t){
+  const L=fxEv.filter(e=>e.k==='li'&&e.t<=t).sort((a,b)=>a.t-b.t);if(!L.length)return null;
+  const cur=L[L.length-1],pv=L.length>1?TINTS[L[L.length-2].kind]:TINTS.day,to=TINTS[cur.kind]||TINTS.day;
+  const u=Math.min(1,(t-cur.t)/1200),f=u*u*(3-2*u),a=pv[3]+(to[3]-pv[3])*f;if(a<=.002)return null;
+  const A=pv[3]||.0001,B=to[3]||.0001,wa=A*(1-f),wb=B*f,s=wa+wb||1;
+  return[(pv[0]*wa+to[0]*wb)/s,(pv[1]*wa+to[1]*wb)/s,(pv[2]*wa+to[2]*wb)/s,a];
+}
+/* молнии: нажатые кнопкой + сами во время грозы (в одни и те же моменты на экране, в видео и в звуке) */
+function boltList(maxT){
+  const out=[];for(const e of fxEv)if(e.k==='bolt'&&e.t<=maxT)out.push(e.t);
+  const Wx=fxEv.filter(e=>e.k==='wx').sort((a,b)=>a.t-b.t);
+  for(let i=0;i<Wx.length;i++){
+    if(Wx[i].kind!=='storm')continue;const end=i+1<Wx.length?Wx[i+1].t:Infinity;
+    for(let k=0;k<400;k++){const t=Wx[i].t+1800+k*5200+wxh(k+i*7,9)*3200;if(t>=end||t>maxT)break;out.push(t)}
+  }
+  return out.sort((a,b)=>a-b);
+}
+function boltFlash(t){
+  let best=0,bt=null;
+  for(const b of boltList(t)){const u=t-b;if(u<0||u>700)continue;const f=u<60?u/60:Math.exp(-(u-60)/110),g=u>150&&u<420?.7*Math.exp(-(u-150)/90):0,v=Math.max(f,g);if(v>best){best=v;bt=b}}
+  return{v:best,b:bt};
+}
+const fxActive=T=>T>=0&&(!!wxState(T)||!!tintState(T)||!!fgState(T)||boltFlash(T).v>0);
+function drawBolt(cx,W,H,b,u){
+  const sd=(Math.floor(b)%977)/977,x0=W*(.15+wxh(1,sd)*.7);let x=x0,y=-H*.02,i=0;const pts=[[x,y]];
+  while(y<H*(.55+wxh(2,sd)*.2)){y+=H*(.05+wxh(i+3,sd)*.04);x+=(wxh(i+30,sd)-.5)*W*.09;pts.push([x,y]);i++}
+  const a=Math.max(0,1-u/260),m=pts[Math.floor(pts.length/2)],dir=wxh(5,sd)>.5?1:-1;
+  cx.save();cx.lineCap='round';cx.lineJoin='round';
+  for(const [lw,col,al] of [[W*.014,'rgb(170,195,255)',.28],[W*.006,'rgb(235,242,255)',.7],[W*.0025,'#fff',1]]){
+    cx.globalAlpha=a*al;cx.strokeStyle=col;cx.lineWidth=lw;
+    cx.beginPath();pts.forEach((p,j)=>j?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();
+    cx.beginPath();cx.moveTo(m[0],m[1]);cx.lineTo(m[0]+dir*W*.05,m[1]+H*.07);cx.lineTo(m[0]+dir*W*.08,m[1]+H*.15);cx.stroke();
+  }
+  cx.restore();
+}
+function drawFg(cx,W,H,t){
+  const f=fgState(t);if(!f)return;
+  const U=vert?W*1.8:W,F=scAt(t)*W*1.9,sv=Math.min(1,Math.abs(scState(t).v)/.05);
+  cx.save();
+  if(f.kind==='bush'){
+    const N=7,sp=.55*U,per=N*sp,cols=['#255a2c','#2f6b34','#3d8a42'];
+    for(let j=0;j<N;j++){
+      const x=((((j*sp+wxh(j,1)*.25*U)+F)%per)+per)%per-sp*.6;if(x<-.5*U||x>W+.5*U)continue;
+      const r=U*(.055+wxh(j,2)*.05),base=H+r*.25;cx.globalAlpha=f.a;
+      for(let q=0;q<4;q++){cx.fillStyle=cols[(j+q)%3];cx.beginPath();cx.arc(x+(q-1.5)*r*.8,base-r*(.55+(q%2)*.25),r*(.85+wxh(j+q,3)*.35),0,7);cx.fill()}
+    }
+  }else if(f.kind==='trunk'){
+    const N=3,sp=1.5*U,per=N*sp;
+    for(let j=0;j<N;j++){
+      const x=((((j*sp+wxh(j,4)*.5*U)+F)%per)+per)%per-sp*.5,wd=U*(.05+wxh(j,5)*.05);if(x<-wd||x>W+wd)continue;
+      cx.globalAlpha=f.a*sv;cx.fillStyle='#1b2415';cx.fillRect(x-wd/2,-5,wd,H+10);
+      cx.fillStyle='rgba(255,255,255,.07)';cx.fillRect(x-wd/2,-5,wd*.18,H+10);
+      cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(x+wd*.28,-5,wd*.22,H+10);
+    }
+  }else if(f.kind==='lamp'){
+    const N=3,sp=1.7*U,per=N*sp;
+    for(let j=0;j<N;j++){
+      const x=((((j*sp+wxh(j,6)*.5*U)+F)%per)+per)%per-sp*.5,pw=U*.014;if(x<-U*.2||x>W+U*.2)continue;
+      cx.globalAlpha=f.a*sv;cx.fillStyle='#23232d';cx.fillRect(x-pw/2,H*.1,pw,H);
+      cx.fillRect(x-pw/2,H*.1,U*.06,pw*.9);
+      cx.fillStyle='#ffe9a0';cx.beginPath();cx.ellipse(x+U*.06,H*.1+pw*1.4,U*.02,U*.008,0,0,7);cx.fill();
+      cx.globalAlpha=f.a*sv*.2;cx.beginPath();cx.arc(x+U*.06,H*.1+pw*1.4,U*.05,0,7);cx.fill();
+    }
+  }
+  cx.restore();
+}
+function drawAtmo(cx,W,H,t){
+  drawFg(cx,W,H,t);
+  const tn=tintState(t),w=wxState(t);
+  if(tn){cx.save();cx.globalAlpha=1;cx.fillStyle='rgba('+Math.round(tn[0])+','+Math.round(tn[1])+','+Math.round(tn[2])+','+tn[3].toFixed(3)+')';cx.fillRect(-W*.05,-H*.05,W*1.1,H*1.1);cx.restore()}
+  if(w&&w.kind==='storm'){cx.save();cx.fillStyle='rgba(18,26,48,'+(.34*w.a).toFixed(3)+')';cx.fillRect(-W*.05,-H*.05,W*1.1,H*1.1);cx.restore()}
+  if(w){
+    const sc=scAt(t)*W*1.25,sec=t/1000;cx.save();cx.globalAlpha=w.a;
+    if(w.kind==='rain'||w.kind==='storm'){
+      const st=w.kind==='storm',N=st?240:130,sl=st?.3:.16,len=H*(st?.065:.05);
+      cx.strokeStyle='rgba(150,185,235,.75)';cx.lineWidth=Math.max(1,W*(st?.0026:.0022));cx.lineCap='round';cx.beginPath();
+      for(let i=0;i<N;i++){
+        const sp=H*(1.5+wxh(i,2)*.9)*(st?1.25:1),D=sec*sp+wxh(i,3)*H*2,y=D%(H+len)-len,x=((wxh(i,1)*(W+H)+sl*D+sc)%(W+H)+(W+H))%(W+H)-H*.2;
+        cx.moveTo(x,y);cx.lineTo(x+sl*len,y+len);
+      }
+      cx.stroke();
+    }else if(w.kind==='snow'){
+      cx.fillStyle='#fff';
+      for(let i=0;i<95;i++){
+        const r=W*(.0028+wxh(i,2)*.0042),sp=H*(.07+wxh(i,3)*.13),y=(sec*sp+wxh(i,4)*H*2)%(H+20)-10,
+          x=(((wxh(i,1)*W+Math.sin(sec*(.6+wxh(i,5))+i)*W*.014+sc*(.7+wxh(i,6)*.5))%W)+W)%W;
+        cx.globalAlpha=w.a*(.55+wxh(i,7)*.45);cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+      }
+    }else if(w.kind==='leaf'){
+      const cols=['#d9531e','#e8a21f','#b5651d','#c9382b','#9aa12b'];
+      for(let i=0;i<26;i++){
+        const sp=H*(.09+wxh(i,3)*.1),sz=W*(.011+wxh(i,2)*.01),y=(sec*sp+wxh(i,4)*H*2)%(H+60)-30,
+          x=(((wxh(i,1)*W+Math.sin(sec*(.8+wxh(i,5))+i*2)*W*.035+sec*W*.02+sc*(.8+wxh(i,6)*.6))%W)+W)%W;
+        cx.save();cx.translate(x,y);cx.rotate(sec*(1+wxh(i,8)*2)+i);cx.scale(1,.55+.45*Math.sin(sec*2+i));
+        cx.fillStyle=cols[i%cols.length];cx.beginPath();cx.ellipse(0,0,sz,sz*.55,0,0,7);cx.fill();
+        cx.strokeStyle='rgba(60,30,10,.5)';cx.lineWidth=Math.max(1,sz*.12);cx.beginPath();cx.moveTo(-sz,0);cx.lineTo(sz,0);cx.stroke();cx.restore();
+      }
+    }else if(w.kind==='fly'){
+      for(let i=0;i<34;i++){
+        const bx=wxh(i,1)*W,by=H*(.25+wxh(i,2)*.6),x=(((bx+Math.sin(sec*(.3+wxh(i,3)*.4)+i)*W*.05+sc*(.5+wxh(i,6)*.4))%W)+W)%W,
+          y=by+Math.cos(sec*(.4+wxh(i,4)*.4)+i*3)*H*.04,p=.35+.65*Math.max(0,Math.sin(sec*(1+wxh(i,5)*1.6)+i)),r=W*(.0025+wxh(i,7)*.003);
+        cx.globalAlpha=w.a*p*.22;cx.fillStyle='#fff2a0';cx.beginPath();cx.arc(x,y,r*4.5,0,7);cx.fill();
+        cx.globalAlpha=w.a*p;cx.fillStyle='#fffbd0';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+      }
+    }
+    cx.restore();
+  }
+  const bf=boltFlash(t);
+  if(bf.v>0){drawBolt(cx,W,H,bf.b,t-bf.b);cx.save();cx.fillStyle='rgba(235,242,255,'+(.55*bf.v).toFixed(3)+')';cx.fillRect(-W*.05,-H*.05,W*1.1,H*1.1);cx.restore()}
+}
+/* Звук погоды: дождь, ветер, гром. Работает в просмотре и попадает в сохранённое видео */
+let bolts=[],boltIdx=0,amb=null;const ambBufs={};
+function ambBuf(kind){
+  const key=kind+ctx.sampleRate;if(ambBufs[key])return ambBufs[key];
+  const n=ctx.sampleRate*4,b=ctx.createBuffer(1,n,ctx.sampleRate),a=b.getChannelData(0);
+  if(kind==='white')for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
+  else{let l=0,mx=0;for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;a[i]=l;mx=Math.max(mx,Math.abs(l))}for(let i=0;i<n;i++)a[i]/=mx||1}
+  const f=Math.floor(ctx.sampleRate*.05);for(let i=0;i<f;i++){const k=i/f;a[n-f+i]=a[n-f+i]*(1-k)+a[i]*k}
+  return ambBufs[key]=b;
+}
+function ambStart(){
+  if(amb||!ctx||!bus)return;
+  const rs=ctx.createBufferSource();rs.buffer=ambBuf('white');rs.loop=true;
+  const hp=ctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=1200;
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;
+  const rg=ctx.createGain();rg.gain.value=0;rs.connect(hp);hp.connect(lp);lp.connect(rg);rg.connect(bus);rs.start();
+  const ws=ctx.createBufferSource();ws.buffer=ambBuf('brown');ws.loop=true;
+  const wl=ctx.createBiquadFilter();wl.type='lowpass';wl.frequency.value=650;wl.Q.value=.8;
+  const wg=ctx.createGain();wg.gain.value=0;ws.connect(wl);wl.connect(wg);wg.connect(bus);ws.start();
+  const lfo=ctx.createOscillator();lfo.frequency.value=.17;const lg=ctx.createGain();lg.gain.value=0;lfo.connect(lg);lg.connect(wg.gain);lfo.start();
+  amb={rs,rg,ws,wg,wl,lfo,lg};
+}
+function ambStop(){if(!amb)return;try{amb.rs.stop();amb.ws.stop();amb.lfo.stop()}catch(e){}amb=null}
+function ambUpdate(T){
+  if(!amb||!ctx)return;const w=wxState(T),s=scState(T),now=ctx.currentTime;let rain=0,wind=0;
+  if(w){const k=w.kind;rain=(k==='rain'?.14:k==='storm'?.2:0)*w.a;wind=(({rain:.04,snow:.07,leaf:.1,fly:.025,storm:.15})[k]||0)*w.a+Math.min(.07,Math.abs(s.v)*.3)*w.a}
+  amb.rg.gain.setTargetAtTime(rain,now,.25);amb.wg.gain.setTargetAtTime(wind,now,.3);amb.lg.gain.setTargetAtTime(wind*.55,now,.3);amb.wl.frequency.setTargetAtTime(450+wind*2600,now,.3);
+}
+function playThunder(d,delay){
+  if(!ctx||!d)return;const t=ctx.currentTime+.02+delay;
+  const c=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),cg=ctx.createGain();
+  c.buffer=ambBuf('white');hp.type='highpass';hp.frequency.value=900;cg.gain.setValueAtTime(.0001,t);cg.gain.exponentialRampToValueAtTime(.4,t+.012);cg.gain.exponentialRampToValueAtTime(.0001,t+.22);
+  c.connect(hp);hp.connect(cg);cg.connect(d);c.start(t,Math.random()*2);c.stop(t+.3);
+  const r=ctx.createBufferSource(),lp=ctx.createBiquadFilter(),rg=ctx.createGain();
+  r.buffer=ambBuf('brown');lp.type='lowpass';lp.frequency.setValueAtTime(520,t);lp.frequency.exponentialRampToValueAtTime(80,t+2.8);
+  rg.gain.setValueAtTime(.0001,t);rg.gain.exponentialRampToValueAtTime(.9,t+.15);rg.gain.exponentialRampToValueAtTime(.3,t+1);rg.gain.exponentialRampToValueAtTime(.0001,t+3);
+  r.connect(lp);lp.connect(rg);rg.connect(d);r.start(t,Math.random()*.5);r.stop(t+3.1);
+}
+document.querySelectorAll('.wx').forEach(b=>b.addEventListener('click',()=>{
+  if(mode!=='rec')return;fxEv.push({t:recNow(),k:'wx',kind:b.dataset.wx,dur:0});
+  say(b.dataset.wx==='off'?'Погода плавно заканчивается.':WXNAME[b.dataset.wx]+' начинается. Если герои идут, ветер сносит капли и листья в сторону.');
+}));
+$('#bolt').addEventListener('click',()=>{if(mode!=='rec')return;const t=recNow();fxEv.push({t,k:'bolt',dur:0});shakes.push(t+40);say('Молния! Гром придёт чуть позже, как в жизни.')});
+document.querySelectorAll('.fg').forEach(b=>b.addEventListener('click',()=>{
+  if(mode!=='rec')return;fxEv.push({t:recNow(),k:'fg',kind:b.dataset.fg,dur:0});
+  say(b.dataset.fg==='off'?'Передний план плавно исчезает.':FGNAME[b.dataset.fg]+': они появятся перед героями, когда фон поедет (кнопка «Идти…»), и будут проезжать быстрее фона.');
+}));
+document.querySelectorAll('.li').forEach(b=>b.addEventListener('click',()=>{
+  if(mode!=='rec')return;fxEv.push({t:recNow(),k:'li',kind:b.dataset.li,dur:0});say('Освещение меняется плавно, за секунду-две.');
+}));
+
 $('#mlg').addEventListener('click',()=>mv('laugh'));
 $('#msw').addEventListener('click',()=>mv('sway'));
 $('#msp').addEventListener('click',()=>mv('spin'));
@@ -1070,7 +1270,7 @@ $('#zbk').addEventListener('click',()=>{
 });
 
 const bgl2=$('#bgl2'),splitSvg=$('#splitln');
-const SPLIT_DEF={on:false,bg:'street',color:'#e8b86d',pos:50,style:'zig'};
+const SPLIT_DEF={on:false,bg:'street',color:'#e8b86d',pos:50,style:'zig',blob:null};
 const split={...SPLIT_DEF};
 function resetSplit(){Object.assign(split,SPLIT_DEF);syncSplit()}
 function splitPts(){
@@ -1081,12 +1281,14 @@ function splitPts(){
   for(let i=0;i<=N;i++){const y=i*100/N,a=(i===0||i===N)?0:(i%2?1:-1)*amp*(.6+.8*hashN(i*7+3));pts.push([p+a,y])}
   return pts;
 }
+const spUrls=new WeakMap(),spUrl=b=>{let u=spUrls.get(b);if(!u){u=URL.createObjectURL(b);spUrls.set(b,u)}return u};
 function showBg2(){
   bgl2.innerHTML='';layerEls2=[];
   if(!split.on){bgl2.style.display='none';splitSvg.style.display='none';return}
   bgl2.style.display='block';splitSvg.style.display='block';
   bgl2.style.background=split.bg==='color'?split.color:'#222';
-  if(split.bg!=='color'){const b=BG.find(x=>x.id===split.bg);if(b)b.L.forEach(([d,sv])=>{const im=new Image();im.className='bgl';im.dataset.d=d;im.draggable=false;im.src='data:image/svg+xml;utf8,'+encodeURIComponent(sv);bgl2.appendChild(im);mkClones(im,bgl2);layerEls2.push(im)})}
+  if(split.bg==='img'){if(split.blob){const im=new Image();im.className='bgl';im.dataset.d=0;im.dataset.cover=1;im.style.objectFit='cover';im.draggable=false;im.src=spUrl(split.blob);bgl2.appendChild(im);mkClones(im,bgl2);layerEls2.push(im)}}
+  else if(split.bg!=='color'){const b=BG.find(x=>x.id===split.bg);if(b)b.L.forEach(([d,sv])=>{const im=new Image();im.className='bgl';im.dataset.d=d;im.draggable=false;im.src='data:image/svg+xml;utf8,'+encodeURIComponent(sv);bgl2.appendChild(im);mkClones(im,bgl2);layerEls2.push(im)})}
   const pts=splitPts();
   bgl2.style.clipPath='polygon('+pts.map(q=>q[0].toFixed(2)+'% '+q[1].toFixed(2)+'%').join(',')+',100% 100%,100% 0%)';
   const pl=pts.map(q=>q[0].toFixed(2)+','+q[1].toFixed(2)).join(' ');$('#spl1').setAttribute('points',pl);$('#spl2').setAttribute('points',pl);
@@ -1113,10 +1315,11 @@ function syncSplit(){
   $('#spon').checked=split.on;$('#sprow').hidden=!split.on;$('#spbg').value=split.bg;$('#spcol').value=split.color;$('#spst').value=split.style;$('#sppos').value=split.pos;
   $('#spcol').style.display=split.bg==='color'?'':'none';
 }
-$('#spbg').innerHTML=BG.map(b=>'<option value="'+b.id+'">'+b.name+'</option>').join('')+'<option value="color">Просто цвет</option>';
+$('#spbg').innerHTML=BG.map(b=>'<option value="'+b.id+'">'+b.name+'</option>').join('')+'<option value="color">Просто цвет</option><option value="img">Своя картинка…</option>';
 const spChange=()=>{if(mode!=='idle')return;syncSplit();showBg2();save()};
 $('#spon').addEventListener('change',e=>{if(mode!=='idle'){e.target.checked=split.on;return}split.on=e.target.checked;spChange();if(split.on)say('Слева ваш основной фон, справа второй. Герои могут стоять по обе стороны линии.')});
-$('#spbg').addEventListener('change',e=>{split.bg=e.target.value;spChange()});
+$('#spbg').addEventListener('change',e=>{if(mode!=='idle'){syncSplit();return}const v=e.target.value;if(v==='img'){$('#spfile').click();return}split.bg=v;spChange()});
+$('#spfile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f){split.blob=f;split.bg='img';spChange();say('Своя картинка поставлена на фон справа.')}else syncSplit()});
 $('#spcol').addEventListener('input',e=>{split.color=e.target.value;spChange()});
 $('#spst').addEventListener('change',e=>{split.style=e.target.value;spChange()});
 $('#sppos').addEventListener('input',e=>{split.pos=+e.target.value;spChange()});
@@ -1197,27 +1400,61 @@ function asrPush(txt,start,end){
   parts.forEach((p,i)=>txtEv.push({t:Math.max(0,start+i*per),dur:Math.max(1800,per+900),text:p,k,ci:k==='sub'?-1:ci}));
   txtEv.sort((a,b)=>a.t-b.t);
 }
+const asrSay=m=>{const e=$('#asrst');if(e)e.textContent=m||''};
+const ASR_ERR={'not-allowed':'Браузер не разрешил доступ к микрофону или к распознаванию речи. Проверьте разрешение для сайта.','service-not-allowed':'Браузер не разрешил распознавание речи.','network':'Нет связи с сервисом распознавания речи. Он работает в Chrome и нужен интернет.','audio-capture':'Не удалось взять микрофон для распознавания (возможно, он занят записью голоса).','language-not-supported':'Русский язык для распознавания не поддерживается.'};
+const ASR_FATAL=['not-allowed','service-not-allowed','network','audio-capture','language-not-supported'];
+function asrErr(code,test){
+  if(code==='no-speech'||code==='aborted')return false;
+  const m=ASR_ERR[code]||('Ошибка распознавания речи: '+code);
+  asrSay('⚠ '+m);say(m+(test?'':' Запись идёт без облачков из голоса.'));
+  return ASR_FATAL.includes(code)||!ASR_ERR[code];
+}
+const asrSR=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
 function asrBegin(){
+  asrSay('');
   if(!$('#asr').checked)return;
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){say('Этот браузер не умеет распознавать речь (лучше всего работает Chrome). Запись идёт без облачков из голоса.');return}
-  asrOn=true;asrSt=null;asrLast='';
+  const SR=asrSR();
+  if(!SR){const m='Этот браузер не умеет распознавать речь. Откройте приложение в Chrome.';asrSay('⚠ '+m);say(m+' Запись идёт без облачков из голоса.');return}
+  asrOn=true;asrSt=null;asrLast='';let started=false,audioOk=false,tries=0;
   const r=new SR();r.lang='ru-RU';r.continuous=true;r.interimResults=true;
+  r.onstart=()=>{started=true;tries=0;asrSay('🎤 Слушаю…')};
+  r.onaudiostart=()=>{audioOk=true;asrSay('🎤 Микрофон включён, говорите…')};
+  r.onsoundstart=()=>asrSay('🔊 Слышу звук…');
+  r.onspeechstart=()=>asrSay('💬 Слышу речь, распознаю…');
   r.onresult=e=>{
     if(mode!=='rec'||!asrOn)return;const T=performance.now()-t0;
     for(let i=e.resultIndex;i<e.results.length;i++){
       const res=e.results[i];
       if(asrSt===null){asrSt=Math.max(0,T-400);asrCi=chars.indexOf(speaker)}
-      if(res.isFinal){asrPush(res[0].transcript,asrSt,T);asrSt=null;asrLast=''}else asrLast=res[0].transcript;
+      const tx=res[0].transcript;asrSay((res.isFinal?'✔ ':'🎤 ')+'«'+tx.trim().slice(-50)+'»');
+      if(res.isFinal){asrPush(tx,asrSt,T);asrSt=null;asrLast=''}else asrLast=tx;
     }
   };
-  r.onerror=ev=>{
-    if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){asrOn=false;say('Браузер не дал доступ к распознаванию речи. Запись идёт без облачков из голоса.')}
-    else if(ev.error==='network'||ev.error==='language-not-supported'){asrOn=false;say('Распознавание речи здесь не работает: ему нужен интернет и браузер Chrome. Запись идёт без облачков из голоса.')}
+  r.onerror=ev=>{if(asrErr(ev.error,false))asrOn=false};
+  r.onend=()=>{
+    if(!asrOn||mode!=='rec')return;
+    const go=()=>{if(!asrOn||mode!=='rec')return;try{r.start()}catch(e){if(++tries<6)setTimeout(go,400);else{asrOn=false;asrSay('⚠ Распознавание остановилось и не смогло перезапуститься.')}}};
+    setTimeout(go,250);
   };
-  r.onend=()=>{if(asrOn&&mode==='rec'){try{r.start()}catch(e){}}};
-  try{r.start();asr=r}catch(e){asrOn=false}
+  try{r.start();asr=r}catch(e){asrOn=false;asrSay('⚠ Не удалось запустить распознавание: '+(e&&e.message||e))}
+  setTimeout(()=>{if(asrOn&&started&&!audioOk&&mode==='rec')asrSay('⚠ Распознавание запущено, но микрофон не слышен. Возможно, его занимает запись голоса. Нажмите «Проверить распознавание речи» без записи.')},5000);
+  setTimeout(()=>{if(asrOn&&!started&&mode==='rec')asrSay('⚠ Распознавание не запустилось. Возможно, этот браузер его не поддерживает. Нажмите «Проверить распознавание речи» или откройте в Chrome.')},4000);
 }
+function asrTest(){
+  if(mode!=='idle')return;
+  const SR=asrSR();
+  if(!SR){asrSay('⚠ Этот браузер не умеет распознавать речь. Откройте приложение в Chrome.');return}
+  asrSay('🎤 Скажите что-нибудь… (6 секунд)');
+  const r=new SR();r.lang='ru-RU';r.continuous=false;r.interimResults=true;let got=false,bad=false;
+  r.onaudiostart=()=>asrSay('🎤 Микрофон включён, говорите…');r.onsoundstart=()=>asrSay('🔊 Слышу звук…');r.onspeechstart=()=>asrSay('💬 Слышу речь, распознаю…');
+  r.onresult=e=>{const x=e.results[e.results.length-1];got=true;asrSay((x.isFinal?'✔ Услышал: «':'🎤 Слышу: «')+x[0].transcript.trim()+'»'+(x.isFinal?'. Распознавание работает.':''))};
+  r.onerror=ev=>{if(ev.error==='no-speech')return;bad=true;asrErr(ev.error,true)};
+  r.onend=()=>{if(!got&&!bad)asrSay('Ничего не услышал. Говорите ближе к микрофону и нажмите проверку ещё раз. Если так каждый раз, возможно, браузер не поддерживает распознавание.')};
+  try{r.start()}catch(e){asrSay('⚠ Не удалось запустить распознавание: '+(e&&e.message||e));return}
+  setTimeout(()=>{try{r.stop()}catch(e){}},6000);
+}
+$('#asrtest').addEventListener('click',asrTest);
+$('#asr').addEventListener('change',e=>{if(mode!=='rec')return;asrEnd();if(e.target.checked)asrBegin();else asrSay('')});
 function asrEnd(){
   if(asrOn&&asrSt!==null&&asrLast)asrPush(asrLast,asrSt,performance.now()-t0);
   asrOn=false;asrSt=null;asrLast='';
@@ -1606,7 +1843,7 @@ function drawTl(pt){
   if(tlA!==null)g.fillRect(X(tlA)-1,0,3,H);
   if(tlB!==null)g.fillRect(X(tlB)-2,0,3,H);
   g.fillStyle=C.ink;
-  camEv.forEach(e=>g.fillRect(X(e.t)-1,0,2,6));shakes.forEach(t=>g.fillRect(X(t)-1,0,2,6));scEv.forEach(e=>g.fillRect(X(e.t)-1,0,2,6));sfxEv.forEach(e=>g.fillRect(X(e.t)-1,H/2-3,2,6));
+  camEv.forEach(e=>g.fillRect(X(e.t)-1,0,2,6));shakes.forEach(t=>g.fillRect(X(t)-1,0,2,6));scEv.forEach(e=>g.fillRect(X(e.t)-1,0,2,6));fxEv.forEach(e=>{if(e.k==='wx'||e.k==='li'||e.k==='bolt'||e.k==='fg')g.fillRect(X(e.t)-1,0,2,6)});sfxEv.forEach(e=>g.fillRect(X(e.t)-1,H/2-3,2,6));
   chars.forEach(c=>c.mv.forEach(e=>g.fillRect(X(e.t)-1,H-6,2,6)));
   const steps=[.1,.2,.5,1,2,5,10,15,30,60],st2=steps.find(q=>q*1000/vis*W>=70)||60;
   g.font='10px sans-serif';g.textBaseline='alphabetic';
