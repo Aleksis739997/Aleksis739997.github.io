@@ -187,7 +187,7 @@ select{font:inherit;font-weight:700;padding:10px;border:2px solid var(--line);bo
   <button class="cam ic" data-ic="em" data-em="🤔" disabled>🤔</button>
   <button class="cam ic" data-ic="em" data-em="😴" disabled>😴</button>
 </div>
-<div class="row"><input id="say" placeholder="Текст реплики или титра" maxlength="120"><button id="bubb" class="cam" disabled>💬 Облачко</button><button id="subb" class="cam" disabled>📝 Титр</button><label class="field"><input type="checkbox" id="asr"> 🎤 Облачка из голоса (пробное)</label><button id="asrtest">🔍 Проверить распознавание речи</button><span id="asrst" style="font-weight:700;flex:1 1 220px"></span></div>
+<div class="row"><input id="say" placeholder="Текст реплики или титра" maxlength="120"><button id="bubb" class="cam" disabled>💬 Облачко</button><button id="subb" class="cam" disabled>📝 Титр</button><label class="field"><input type="checkbox" id="asr"> 🎤 Облачка из голоса (пробное)</label><label class="field">Способ <select id="asrm"><option value="auto">Авто</option><option value="phr">По фразам (для телефона)</option><option value="cont">Непрерывно (для компьютера)</option></select></label><button id="asrtest">🔍 Проверить распознавание речи</button><span id="asrst" style="font-weight:700;flex:1 1 220px"></span></div>
 <div class="row"><textarea id="script" rows="3" class="cin" placeholder="Реплики по одной в строке. Цифра с двоеточием показывает, над каким героем облачко, например:&#10;1: Привет, это я!&#10;2: А ты кто?" style="flex:1 1 100%"></textarea></div>
 <div class="row"><button id="snext" class="cam" disabled>⏭ Следующая реплика</button><label class="field"><select id="scmode"><option value="bub">Облачко</option><option value="sub">Титр</option></select></label><button id="srst">↺ С начала</button></div>
 <div class="row" id="facerow"></div>
@@ -211,7 +211,7 @@ select{font:inherit;font-weight:700;padding:10px;border:2px solid var(--line);bo
 </div>
 </div>
 <div class="panel" data-p="cards"><div id="cardsui"></div><div style="color:var(--muted);font-size:.9rem">Заставки показываются при просмотре и в сохранённом видео (перед сценой и после неё), во время записи их нет. Голос и сцена начинаются после начальной заставки; музыка играет и на заставках.</div></div>
-<div class="panel" data-p="proj"><div style="color:var(--muted);font-size:.85rem;margin-bottom:6px">Версия приложения: 41</div>
+<div class="panel" data-p="proj"><div style="color:var(--muted);font-size:.85rem;margin-bottom:6px">Версия приложения: 42</div>
 <div class="row"><label class="field">Формат <select id="fmt"><option value="h">Горизонтальный 16:9 (обычное видео)</option><option value="v">Вертикальный 9:16 (YouTube Shorts)</option></select></label></div><div class="row"><label class="field">Мультик <select id="pjsel"></select></label><input id="pjname" class="cin" placeholder="Название" maxlength="40"><button id="pjren">✎ Переименовать</button><button id="pjadd">＋ Ещё мультик</button><button id="pjdel">🗑 Удалить</button></div>
 <div class="row"><label class="field"><input type="checkbox" id="shon" checked> Тени под героями</label></div>
 <div class="row"><button id="pjsave">📦 Сохранить проект файлом</button><button id="pjload">📂 Открыть проект из файла</button><input id="pjfile" type="file" accept=".json,application/json"><button id="new">Новый проект</button></div><div style="color:var(--muted);font-size:.9rem">Файл проекта можно перенести на другое устройство: герои, фон, запись, музыка и монтаж сохраняются внутри.</div></div>
@@ -1416,7 +1416,8 @@ function asrBegin(){
   const SR=asrSR();
   if(!SR){const m='Этот браузер не умеет распознавать речь. Откройте приложение в Chrome.';asrSay('⚠ '+m);say(m+' Запись идёт без облачков из голоса.');return}
   asrOn=true;asrSt=null;asrLast='';let started=false,audioOk=false,tries=0;
-  const r=new SR();r.lang='ru-RU';r.continuous=true;r.interimResults=true;
+  const am=$('#asrm').value,phrase=am==='phr'||(am==='auto'&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));
+  const r=new SR();r.lang='ru-RU';r.continuous=!phrase;r.interimResults=true;
   r.onstart=()=>{started=true;tries=0;asrSay('🎤 Слушаю…')};
   r.onaudiostart=()=>{audioOk=true;asrSay('🎤 Микрофон включён, говорите…')};
   r.onsoundstart=()=>asrSay('🔊 Слышу звук…');
@@ -1432,9 +1433,10 @@ function asrBegin(){
   };
   r.onerror=ev=>{if(asrErr(ev.error,false))asrOn=false};
   r.onend=()=>{
+    if(asrSt!==null&&asrLast&&mode==='rec'){asrPush(asrLast,asrSt,performance.now()-t0);asrSt=null;asrLast=''}
     if(!asrOn||mode!=='rec')return;
     const go=()=>{if(!asrOn||mode!=='rec')return;try{r.start()}catch(e){if(++tries<6)setTimeout(go,400);else{asrOn=false;asrSay('⚠ Распознавание остановилось и не смогло перезапуститься.')}}};
-    setTimeout(go,250);
+    setTimeout(go,phrase?120:250);
   };
   try{r.start();asr=r}catch(e){asrOn=false;asrSay('⚠ Не удалось запустить распознавание: '+(e&&e.message||e))}
   setTimeout(()=>{if(asrOn&&started&&!audioOk&&mode==='rec')asrSay('⚠ Распознавание запущено, но микрофон не слышен. Возможно, его занимает запись голоса. Нажмите «Проверить распознавание речи» без записи.')},5000);
