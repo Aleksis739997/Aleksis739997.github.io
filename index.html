@@ -187,7 +187,7 @@ select{font:inherit;font-weight:700;padding:10px;border:2px solid var(--line);bo
   <button class="cam ic" data-ic="em" data-em="🤔" disabled>🤔</button>
   <button class="cam ic" data-ic="em" data-em="😴" disabled>😴</button>
 </div>
-<div class="row"><input id="say" placeholder="Текст реплики или титра" maxlength="120"><button id="bubb" class="cam" disabled>💬 Облачко</button><button id="subb" class="cam" disabled>📝 Титр</button><label class="field"><input type="checkbox" id="asr"> 🎤 Облачка из голоса (пробное)</label><label class="field">Способ <select id="asrm"><option value="auto">Авто</option><option value="phr">По фразам (для телефона)</option><option value="cont">Непрерывно (для компьютера)</option></select></label><button id="asrtest">🔍 Проверить распознавание речи</button><span id="asrst" style="font-weight:700;flex:1 1 220px"></span></div>
+<div class="row"><input id="say" placeholder="Текст реплики или титра" maxlength="120"><button id="bubb" class="cam" disabled>💬 Облачко</button><button id="subb" class="cam" disabled>📝 Титр</button><label class="field"><input type="checkbox" id="asr"> 🎤 Облачка из голоса (пробное)</label><label class="field">Способ <select id="asrm"><option value="auto">Авто</option><option value="phr">По фразам (для телефона)</option><option value="cont">Непрерывно (для компьютера)</option></select></label><button id="asrpost">🎧 Расставить облачки по записи</button><button id="asrtest">🔍 Проверить распознавание речи</button><span id="asrst" style="font-weight:700;flex:1 1 220px"></span></div>
 <div class="row"><textarea id="script" rows="3" class="cin" placeholder="Реплики по одной в строке. Цифра с двоеточием показывает, над каким героем облачко, например:&#10;1: Привет, это я!&#10;2: А ты кто?" style="flex:1 1 100%"></textarea></div>
 <div class="row"><button id="snext" class="cam" disabled>⏭ Следующая реплика</button><label class="field"><select id="scmode"><option value="bub">Облачко</option><option value="sub">Титр</option></select></label><button id="srst">↺ С начала</button></div>
 <div class="row" id="facerow"></div>
@@ -207,11 +207,11 @@ select{font:inherit;font-weight:700;padding:10px;border:2px solid var(--line);bo
   <div id="tlinfo" style="color:var(--muted);font-size:.9rem;margin:4px 0"></div>
   <div class="row"><button id="cutsel" disabled>✂ Вырезать выделенное</button><button id="autop">🤫 Убрать паузы</button><button id="undo" disabled>↩ Отменить</button></div>
   <div class="row"><label class="field">Голос <select id="fxsel"><option value="hi">Тонкий мультяшный</option><option value="lo">Низкий</option><option value="robot">Робот</option><option value="radio">Радио / телефон</option><option value="echo">Эхо</option></select></label><label class="field">для <select id="fxwho"><option value="all">всех героев</option><option value="sel">выбранного героя</option></select></label><button id="fxgo">🎙 Применить к голосу</button></div>
-  <div class="row"><button id="tips">💡 Советы по ролику</button></div>
+  <div class="row"><button id="tips">💡 Советы по ролику</button><button id="improve">✨ Улучшить</button></div>
 </div>
 </div>
 <div class="panel" data-p="cards"><div id="cardsui"></div><div style="color:var(--muted);font-size:.9rem">Заставки показываются при просмотре и в сохранённом видео (перед сценой и после неё), во время записи их нет. Голос и сцена начинаются после начальной заставки; музыка играет и на заставках.</div></div>
-<div class="panel" data-p="proj"><div style="color:var(--muted);font-size:.85rem;margin-bottom:6px">Версия приложения: 42</div>
+<div class="panel" data-p="proj"><div style="color:var(--muted);font-size:.85rem;margin-bottom:6px">Версия приложения: 44</div>
 <div class="row"><label class="field">Формат <select id="fmt"><option value="h">Горизонтальный 16:9 (обычное видео)</option><option value="v">Вертикальный 9:16 (YouTube Shorts)</option></select></label></div><div class="row"><label class="field">Мультик <select id="pjsel"></select></label><input id="pjname" class="cin" placeholder="Название" maxlength="40"><button id="pjren">✎ Переименовать</button><button id="pjadd">＋ Ещё мультик</button><button id="pjdel">🗑 Удалить</button></div>
 <div class="row"><label class="field"><input type="checkbox" id="shon" checked> Тени под героями</label></div>
 <div class="row"><button id="pjsave">📦 Сохранить проект файлом</button><button id="pjload">📂 Открыть проект из файла</button><input id="pjfile" type="file" accept=".json,application/json"><button id="new">Новый проект</button></div><div style="color:var(--muted);font-size:.9rem">Файл проекта можно перенести на другое устройство: герои, фон, запись, музыка и монтаж сохраняются внутри.</div></div>
@@ -221,6 +221,7 @@ select{font:inherit;font-weight:700;padding:10px;border:2px solid var(--line);bo
   <canvas id="lc"></canvas>
   <div class="row" style="justify-content:center"><button id="lok" class="main" disabled>Готово</button><button id="lre">Заново</button><button id="lno">Отмена</button></div>
 </div></div>
+<div id="imp" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:12px"><div style="background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:16px;max-width:580px;width:100%;max-height:90vh;overflow:auto;padding:16px"><h3 style="margin:0 0 6px">✨ Улучшить ролик</h3><div id="impnote" style="color:var(--muted);margin-bottom:10px"></div><div id="implist"></div><div class="row"><button id="impok" class="main">Применить выбранное</button><button id="impno">Закрыть</button></div></div></div>
 <script>
 const $=s=>document.querySelector(s);
 const stage=$('#stage'),tip=$('#tip'),badge=$('#badge'),world=$('#world');
@@ -996,6 +997,122 @@ function makeTips(){
 }
 $('#tips').addEventListener('click',()=>{const T=makeTips(),k=4;say(T.slice(0,k).map(x=>'• '+x).join('  ')+(T.length>k?`  (ещё советов: ${T.length-k}, нажмите кнопку после правок)`:''))});
 
+/* ✨ Улучшить: находит слабые места готового ролика и исправляет выбранное. «Отменить» всё возвращает */
+const GROUND={lawn:.66,forest:.78,savanna:.62,boy:.70,girl:.70,city:.84,night:.78,beach:.80,space:null,dungeon:.76,tech:.74,office:.72,street:.74,cafe:.72,cpark:.70,nstreet:.80};
+const IMP_SND={appear:'pop',down:'fall',run:'steps',jump:'boing',wow:'ding',spin:'up',hide:'pop',peek:'pop'};
+const IMP_POS={edge:'стоит у самого края экрана',sky:'висит в воздухе над землёй',bottom:'ушёл за нижний край',head:'обрезан сверху'};
+const impBgAt=t=>{let o=bg0||{id:bgId};for(const e of bgEv)if(t>=e.t+300)o=e;return o.id};
+function impKinds(c,t,x,y){
+  const hh=hf(c),hw=c.s,g=GROUND[impBgAt(t)],feet=y+hh/2,out=[];
+  if(hw<.9&&(x-hw/2<.01||x+hw/2>.99))out.push('edge');
+  if(g!=null&&feet<g-.04)out.push('sky');
+  if(feet>.985)out.push('bottom');
+  if(hh<.95&&y-hh/2<-.01)out.push('head');
+  return out;
+}
+function impFix(c,t,x,y,types){
+  const hh=hf(c),hw=c.s;let nx=x;
+  if(types.has('edge')&&hw<.9){if(x-hw/2<.01)nx=hw/2+.03;else if(x+hw/2>.99)nx=1-hw/2-.03}
+  const g=GROUND[impBgAt(t)],feet=y+hh/2;let nf=feet;
+  if(types.has('sky')&&g!=null&&feet<g-.04)nf=g+.02;
+  if(types.has('bottom')&&feet>.985)nf=.97;
+  if(types.has('head')&&hh<.95&&nf-hh<-.01)nf=Math.min(.97,hh+.01);
+  return{x:nx,y:nf-hh/2};
+}
+function impScanPos(){
+  const out=[];
+  chars.forEach((c,ci)=>{
+    if(c.nw||c.kf.length<2)return;const found={};
+    c.kf.forEach(k=>{if(lyingAt(c,k.t))return;for(const ty of impKinds(c,k.t,k.x,k.y))(found[ty]=found[ty]||[]).push(k.t)});
+    for(const ty in found){const a=found[ty];out.push({c,ci,ty,t0:Math.min(...a),t1:Math.max(...a)})}
+  });
+  return out;
+}
+function impSndPlan(){
+  const out=[],near=t=>sfxEv.some(e=>Math.abs(e.t-t)<600)||out.some(e=>Math.abs(e.t-t)<450),cand=[];
+  chars.forEach(c=>{if(c.nw)return;c.mv.forEach(m=>{const id=IMP_SND[m.type];if(id)cand.push({t:m.t,id})})});
+  shakes.forEach(t=>cand.push({t,id:'boom'}));
+  cand.sort((a,b)=>a.t-b.t).forEach(x=>{if(!near(x.t))out.push(x)});
+  return out;
+}
+function impStepPlan(){
+  const out=[];if(!scEv.length)return out;let next=null;
+  for(let t=0;t<dur;t+=100){
+    const s=scState(t);
+    if(s.w&&Math.abs(s.v)>.04){if(next===null)next=t;if(t>=next){if(!sfxEv.some(e=>e.id==='steps'&&Math.abs(e.t-t)<700))out.push({t:Math.round(t),id:'steps'});next+=1150}}else next=null;
+  }
+  return out;
+}
+function impCamPlan(){
+  if(dur<8000||!spk.length)return[];
+  const seg=spk.map((s,i)=>({t:s.t,e:i+1<spk.length?spk[i+1].t:dur,c:s.c})),M=[];
+  for(const s of seg){const l=M[M.length-1];if(l&&l.c===s.c)l.e=s.e;else M.push({...s})}
+  const has=(a,b)=>camEv.some(v=>v.t>=a&&v.t<b),plan=[];let zoomed=false;
+  const zoom=t=>{plan.push({t,z:1.5,follow:true});zoomed=true},wide=t=>{plan.push({t,z:1,follow:false});zoomed=false};
+  for(const s of M){
+    const long=s.e-s.t>=4500&&!has(s.t,s.e);
+    if(long){let tt=s.t+500;while(tt<s.e-2500&&plan.length<8){zoom(tt);tt+=6000;if(tt<s.e-3500){wide(tt);tt+=2500}}}
+    else if(zoomed)wide(s.t+300);
+  }
+  if(zoomed)wide(Math.max(plan[plan.length-1].t+1500,dur-1800));
+  return plan.filter(e=>e.t<dur-300);
+}
+function impRebuildCam(){const all=camEv.slice().sort((a,b)=>a.t-b.t);camEv=[];for(const e of all){e.from=camAt(e.t);camEv.push(e)}}
+const sec1=ms=>Math.round(ms/100)/10;
+function impItems(){
+  const it=[];
+  const byHero=new Map();
+  impScanPos().forEach(p=>{const a=byHero.get(p.c)||{ci:p.ci,c:p.c,types:new Set(),lines:[]};a.types.add(p.ty);a.lines.push(IMP_POS[p.ty]+' ('+(p.t0===p.t1?'в '+sec1(p.t0)+' с':'с '+sec1(p.t0)+' по '+sec1(p.t1)+' с')+')');byHero.set(p.c,a)});
+  byHero.forEach(a=>it.push({title:'Герой '+(a.ci+1)+': поправить положение на экране',detail:a.lines.join('; ')+'. Передвину так, чтобы герой стоял на земле своего фона и целиком был виден.',pos:{c:a.c,types:a.types}}));
+  const sp=impSndPlan();
+  if(sp.length){const cnt={};sp.forEach(x=>cnt[x.id]=(cnt[x.id]||0)+1);
+    it.push({title:'Звуки к движениям героев: '+sp.length,detail:Object.keys(cnt).map(id=>{const s=SFX.find(x=>x[0]===id);return (s?s[1]:id)+' ×'+cnt[id]}).join(', ')+'. Добавлю там, где рядом нет другого звука.',snd:sp})}
+  const st=impStepPlan();
+  if(st.length)it.push({title:'Шаги, пока герои идут: '+st.length,detail:'Звук шагов через каждую секунду ходьбы.',snd:st});
+  const cp=impCamPlan();
+  if(cp.length){const z=cp.filter(e=>e.follow).length;it.push({title:'Камера: наездов '+z+', общих планов '+(cp.length-z),detail:'Наезд на говорящего на долгих репликах, потом общий план, чтобы кадр не стоял.',cam:cp})}
+  return it;
+}
+let impList=[];
+function impOpen(){
+  if(mode!=='idle')return;
+  if(!dur||!chars.some(c=>c.kf.length>1)){say('Сначала запишите сцену, потом нажмите «Улучшить».');return}
+  impList=impItems();const box=$('#implist');box.innerHTML='';
+  $('#impnote').textContent=impList.length?'Вот что я нашёл. Снимите галочку с того, что менять не нужно. Озвучка, герои и фон останутся как есть. После применения можно нажать «Отменить» на вкладке монтажа.':'';
+  if(!impList.length){const d=document.createElement('div');d.style.cssText='padding:10px 0;font-weight:700';d.textContent='Нечего улучшать: позиции героев, звуки и камера уже в порядке. Посмотрите ролик глазами зрителя.';box.appendChild(d);$('#impok').style.display='none'}
+  else $('#impok').style.display='';
+  impList.forEach((x,i)=>{
+    const l=document.createElement('label');l.style.cssText='display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);cursor:pointer';
+    const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.style.marginTop='4px';x.cb=cb;
+    const d=document.createElement('div');d.innerHTML='<div style="font-weight:800"></div><div style="color:var(--muted);font-size:.92em"></div>';
+    d.children[0].textContent=x.title;d.children[1].textContent=x.detail;l.appendChild(cb);l.appendChild(d);box.appendChild(l);
+  });
+  $('#imp').style.display='flex';
+}
+async function impApply(){
+  const sel=impList.filter(x=>x.cb&&x.cb.checked);$('#imp').style.display='none';
+  if(!sel.length||mode!=='idle')return;
+  hist.push(snap());if(hist.length>10)hist.shift();
+  const perHero=new Map();let nPos=0,nSnd=0,nCam=0;
+  sel.forEach(x=>{
+    if(x.pos){perHero.set(x.pos.c,x.pos.types);nPos++}
+    if(x.snd){x.snd.forEach(e=>sfxEv.push({t:e.t,id:e.id}));nSnd+=x.snd.length}
+    if(x.cam){x.cam.forEach(p=>{const c=spkAt(p.t),q=c?at(c,p.t):null;camEv.push({t:p.t,z:p.z,x:p.follow&&q?q.x:.5,y:p.follow&&q?q.y:.5,from:{z:1,x:.5,y:.5},follow:p.follow})});nCam+=x.cam.length}
+  });
+  perHero.forEach((types,c)=>{
+    c.kf=c.kf.map(k=>lyingAt(c,k.t)?k:{...k,...impFix(c,k.t,k.x,k.y,types)});
+    const last=c.kf[c.kf.length-1];if(last){c.x=last.x;c.y=last.y;place(c)}
+  });
+  sfxEv.sort((a,b)=>a.t-b.t);if(nCam)impRebuildCam();
+  await tlRefresh();save();
+  const parts=[];if(nPos)parts.push('позиции героев поправлены ('+nPos+')');if(nSnd)parts.push('звуков добавлено: '+nSnd);if(nCam)parts.push('событий камеры: '+nCam);
+  say('Готово: '+parts.join(', ')+'. Посмотрите ролик. Если не нравится, нажмите «Отменить».');
+}
+$('#improve').addEventListener('click',impOpen);
+$('#impok').addEventListener('click',impApply);
+$('#impno').addEventListener('click',()=>{$('#imp').style.display='none'});
+$('#imp').addEventListener('click',e=>{if(e.target===$('#imp'))$('#imp').style.display='none'});
+
 const hashN=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
 function drawStar(cx,x,y,r,rot,fill){cx.beginPath();for(let i=0;i<10;i++){const a=rot+i*Math.PI/5,rr=i%2?r*.45:r;cx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}cx.closePath();cx.fillStyle=fill;cx.fill();cx.lineWidth=Math.max(1,r*.12);cx.lineJoin='round';cx.strokeStyle='#2a2438';cx.stroke()}
 function fxCloud(cx,x,y,R,u,seed){
@@ -1391,13 +1508,13 @@ function updScript(){const n=scriptLines().length;$('#snext').textContent='⏭ �
 
 /* Облачка из голоса: распознавание речи браузера (лучше всего работает в Chrome) */
 let asr=null,asrOn=false,asrSt=null,asrCi=-1,asrLast='';
-function asrPush(txt,start,end){
+function asrPush(txt,start,end,ciArg){
   txt=txt.trim();if(!txt)return;txt=txt[0].toUpperCase()+txt.slice(1);
-  const k=$('#scmode').value,ci=asrCi>=0?asrCi:chars.indexOf(speaker),parts=[],w=txt.split(/\s+/);let cur='';
+  const k=$('#scmode').value,ci=ciArg!=null?ciArg:(asrCi>=0?asrCi:chars.indexOf(speaker)),parts=[],w=txt.split(/\s+/);let cur='';
   for(const x of w){if(cur&&(cur+' '+x).length>90){parts.push(cur);cur=x}else cur=cur?cur+' '+x:x}
   if(cur)parts.push(cur);
   const span=Math.max(600,end-start),per=span/parts.length;
-  parts.forEach((p,i)=>txtEv.push({t:Math.max(0,start+i*per),dur:Math.max(1800,per+900),text:p,k,ci:k==='sub'?-1:ci}));
+  parts.forEach((p,i)=>txtEv.push({t:Math.max(0,start+i*per),dur:Math.max(1800,per+900),text:p,k,ci:k==='sub'?-1:ci,auto:true}));
   txtEv.sort((a,b)=>a.t-b.t);
 }
 const asrSay=m=>{const e=$('#asrst');if(e)e.textContent=m||''};
@@ -1415,15 +1532,15 @@ function asrBegin(){
   if(!$('#asr').checked)return;
   const SR=asrSR();
   if(!SR){const m='Этот браузер не умеет распознавать речь. Откройте приложение в Chrome.';asrSay('⚠ '+m);say(m+' Запись идёт без облачков из голоса.');return}
-  asrOn=true;asrSt=null;asrLast='';let started=false,audioOk=false,tries=0;
+  asrOn=true;asrSt=null;asrLast='';let started=false,audioOk=false,heard=false,tries=0;
   const am=$('#asrm').value,phrase=am==='phr'||(am==='auto'&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));
   const r=new SR();r.lang='ru-RU';r.continuous=!phrase;r.interimResults=true;
   r.onstart=()=>{started=true;tries=0;asrSay('🎤 Слушаю…')};
   r.onaudiostart=()=>{audioOk=true;asrSay('🎤 Микрофон включён, говорите…')};
-  r.onsoundstart=()=>asrSay('🔊 Слышу звук…');
-  r.onspeechstart=()=>asrSay('💬 Слышу речь, распознаю…');
+  r.onsoundstart=()=>{heard=true;asrSay('🔊 Слышу звук…')};
+  r.onspeechstart=()=>{heard=true;asrSay('💬 Слышу речь, распознаю…')};
   r.onresult=e=>{
-    if(mode!=='rec'||!asrOn)return;const T=performance.now()-t0;
+    if(mode!=='rec'||!asrOn)return;heard=true;const T=performance.now()-t0;
     for(let i=e.resultIndex;i<e.results.length;i++){
       const res=e.results[i];
       if(asrSt===null){asrSt=Math.max(0,T-400);asrCi=chars.indexOf(speaker)}
@@ -1439,6 +1556,7 @@ function asrBegin(){
     setTimeout(go,phrase?120:250);
   };
   try{r.start();asr=r}catch(e){asrOn=false;asrSay('⚠ Не удалось запустить распознавание: '+(e&&e.message||e))}
+  setTimeout(()=>{if(asrOn&&started&&audioOk&&!heard&&mode==='rec')asrSay('⚠ Распознавание не слышит звук. Если вы говорите, значит, на этом телефоне запись голоса перехватывает микрофон. Запишите без галочки, а потом нажмите «Расставить облачки по записи».')},7000);
   setTimeout(()=>{if(asrOn&&started&&!audioOk&&mode==='rec')asrSay('⚠ Распознавание запущено, но микрофон не слышен. Возможно, его занимает запись голоса. Нажмите «Проверить распознавание речи» без записи.')},5000);
   setTimeout(()=>{if(asrOn&&!started&&mode==='rec')asrSay('⚠ Распознавание не запустилось. Возможно, этот браузер его не поддерживает. Нажмите «Проверить распознавание речи» или откройте в Chrome.')},4000);
 }
@@ -1455,6 +1573,64 @@ function asrTest(){
   try{r.start()}catch(e){asrSay('⚠ Не удалось запустить распознавание: '+(e&&e.message||e));return}
   setTimeout(()=>{try{r.stop()}catch(e){}},6000);
 }
+
+/* Облачки по готовой записи (для телефонов, где при записи голоса распознавание глохнет) */
+let apost=null;
+const apFmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function apostStop(cancel){
+  const S=apost;if(!S)return;apost=null;S.on=false;clearInterval(S.iv);
+  if(S.st!==null&&S.last&&!cancel){const now=S.au.currentTime*1000;asrPush(S.last,S.st,now,S.ciAt(S.st));S.st=null}
+  try{S.r.stop()}catch(e){}try{S.au.pause()}catch(e){}
+  $('#asrpost').textContent='🎧 Расставить облачки по записи';
+  if(cancel){txtEv=txtEv.filter(e=>!e.auto).concat(S.backup).sort((a,b)=>a.t-b.t);asrSay('Остановлено. Прежние облачки оставлены.');return}
+  const n=txtEv.filter(e=>e.auto).length;txtEv.sort((a,b)=>a.t-b.t);
+  if(n){save();tlRefresh();asrSay('✔ Готово: облачков '+n+'. Нажмите «Смотреть», чтобы проверить.');say('Облачка расставлены по записи. Проверьте в просмотре; лишнее можно вырезать или поправить.')}
+  else asrSay('Облачков не получилось: ничего не распозналось. Прибавьте громкость телефона до максимума, уберите наушники и попробуйте в тишине.');
+}
+function asrPostStart(){
+  if(apost){apostStop(true);return}
+  if(mode!=='idle')return;
+  if(!audioURL){say('Сначала запишите голос, потом нажмите эту кнопку.');return}
+  const SR=asrSR();
+  if(!SR){asrSay('⚠ Этот браузер не умеет распознавать речь. Откройте приложение в Chrome.');return}
+  if(txtEv.some(e=>e.auto)&&!confirm('Прежние облачки из голоса будут заменены новыми. Продолжить?'))return;
+  const backup=txtEv.filter(e=>e.auto);txtEv=txtEv.filter(e=>!e.auto);
+  const am=$('#asrm').value,phrase=am==='phr'||(am==='auto'&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));
+  const au=new Audio(audioURL);au.volume=1;
+  const r=new SR();r.lang='ru-RU';r.continuous=!phrase;r.interimResults=true;
+  const ciAt=t=>{let c=null;for(const s of spk)if(s.t<=t)c=s.c;const i=chars.indexOf(c||speaker);return i>=0?i:0};
+  const S={au,r,on:true,st:null,last:'',began:false,tries:0,ciAt,backup};apost=S;
+  $('#asrpost').textContent='■ Остановить расстановку';
+  say('Сделайте громкость телефона побольше, уберите наушники и не шумите: запись заиграет из динамика, а распознавание послушает её через микрофон.');
+  asrSay('🎧 Запускаю распознавание…');
+  r.onaudiostart=()=>{if(!S.began){S.began=true;au.currentTime=0;au.play().catch(()=>asrSay('⚠ Браузер не дал проиграть запись. Нажмите кнопку ещё раз.'))}};
+  r.onresult=e=>{
+    if(!S.on)return;
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const res=e.results[i],now=au.currentTime*1000;
+      if(S.st===null)S.st=Math.max(0,now-500);
+      const tx=res[0].transcript;
+      if(res.isFinal){asrPush(tx,S.st,now,ciAt(S.st));S.st=null;S.last=''}else S.last=tx;
+      asrSay((res.isFinal?'✔ ':'🎧 ')+'«'+tx.trim().slice(-50)+'»');
+    }
+  };
+  r.onerror=ev=>{if(asrErr(ev.error,true)){apostStop(true)}};
+  r.onend=()=>{
+    if(!S.on)return;
+    if(S.st!==null&&S.last){asrPush(S.last,S.st,au.currentTime*1000,ciAt(S.st));S.st=null;S.last=''}
+    if(au.ended)return;
+    const go=()=>{if(!S.on||au.ended)return;try{r.start()}catch(e){if(++S.tries<6)setTimeout(go,400);else apostStop(false)}};
+    setTimeout(go,phrase?120:250);
+  };
+  au.onended=()=>setTimeout(()=>{if(apost===S)apostStop(false)},1800);
+  S.iv=setInterval(()=>{
+    if(!S.on)return;
+    if(S.began&&au.paused&&!au.ended)au.play().catch(()=>{});
+    if(isFinite(au.duration))asrSay('🎧 Слушаю запись… '+apFmt(au.currentTime)+' из '+apFmt(au.duration)+(S.st===null?'':'  💬'));
+  },700);
+  try{r.start()}catch(e){asrSay('⚠ Не удалось запустить распознавание: '+(e&&e.message||e));apostStop(true)}
+}
+$('#asrpost').addEventListener('click',asrPostStart);
 $('#asrtest').addEventListener('click',asrTest);
 $('#asr').addEventListener('change',e=>{if(mode!=='rec')return;asrEnd();if(e.target.checked)asrBegin();else asrSay('')});
 function asrEnd(){
@@ -1909,7 +2085,7 @@ $('#mplay').addEventListener('click',()=>{
   if(mode==='play'){stopPlay();return}if(mode!=='idle')return;
   playOff=(tlMark!==null&&tlMark>200&&tlMark<dur-300)?tlMark:0;startPlay();
 });
-function snap(){return{items:chars.map(c=>({c,kf:c.kf.map(k=>({...k})),mv:c.mv.map(k=>({...k})),fl:(c.fl||[]).map(k=>({...k})),fc:(c.fc||[]).map(k=>({...k}))})),spk:spk.map(s=>({t:s.t,c:s.c})),camEv:camEv.map(e=>({...e,from:{...e.from}})),shakes:shakes.slice(),scEv:scEv.map(e=>({...e})),bgEv:bgEv.map(e=>({...e})),sfxEv:sfxEv.map(e=>({...e})),musEv:musEv.map(e=>({...e})),txtEv:txtEv.map(e=>({...e})),zEv:zEv.map(e=>({...e})),fxEv:fxEv.map(e=>({...e})),dur,audio:audioBlob}}
+function snap(){return{items:chars.map(c=>({c,x:c.x,y:c.y,kf:c.kf.map(k=>({...k})),mv:c.mv.map(k=>({...k})),fl:(c.fl||[]).map(k=>({...k})),fc:(c.fc||[]).map(k=>({...k}))})),spk:spk.map(s=>({t:s.t,c:s.c})),camEv:camEv.map(e=>({...e,from:{...e.from}})),shakes:shakes.slice(),scEv:scEv.map(e=>({...e})),bgEv:bgEv.map(e=>({...e})),sfxEv:sfxEv.map(e=>({...e})),musEv:musEv.map(e=>({...e})),txtEv:txtEv.map(e=>({...e})),zEv:zEv.map(e=>({...e})),fxEv:fxEv.map(e=>({...e})),dur,audio:audioBlob}}
 async function applyCuts(ranges){
   if(!ranges.length||mode!=='idle')return;
   hist.push(snap());if(hist.length>10)hist.shift();
@@ -1961,7 +2137,7 @@ $('#autop').addEventListener('click',async()=>{
 });
 $('#undo').addEventListener('click',async()=>{
   if(mode!=='idle')return;const h=hist.pop();if(!h)return;
-  h.items.forEach(it=>{if(chars.includes(it.c)){it.c.kf=it.kf;it.c.mv=it.mv;it.c.fl=it.fl||[];it.c.fc=it.fc||[]}});
+  h.items.forEach(it=>{if(chars.includes(it.c)){if(it.x!=null){it.c.x=it.x;it.c.y=it.y;place(it.c)}it.c.kf=it.kf;it.c.mv=it.mv;it.c.fl=it.fl||[];it.c.fc=it.fc||[]}});
   spk=h.spk;camEv=h.camEv;bgEv=h.bgEv||[];sfxEv=h.sfxEv||[];musEv=h.musEv||[];txtEv=h.txtEv||[];shakes=h.shakes;scEv=h.scEv||[];zEv=h.zEv||[];fxEv=h.fxEv||[];dur=h.dur;audioBlob=h.audio;audioURL=audioBlob?URL.createObjectURL(audioBlob):null;
   await tlRefresh();save();say('Монтаж отменён.');
 });
