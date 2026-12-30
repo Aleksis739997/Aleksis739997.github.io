@@ -35,7 +35,19 @@ input[type=range]{width:140px}
 input[type=color]{width:44px;height:44px;padding:2px;border:2px solid var(--line);border-radius:12px;background:var(--panel)}
 #dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
 #dlg[hidden]{display:none}
-#dlg .box{background:var(--panel);color:var(--ink);border-radius:14px;padding:12px;max-width:100%;max-height:100%;overflow:auto;text-align:center}
+#dlg .box{background:var(--panel);color:var(--ink);border-radius:14px;padding:10px;width:100%;height:100%;max-width:1200px;display:flex;flex-direction:column;gap:8px;overflow:hidden;text-align:center}
+#lwrap{position:relative;flex:1;min-height:0;background:#1b1b22;border-radius:10px;overflow:hidden;touch-action:none}
+#lc{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#lmag{position:absolute;top:8px;left:8px;width:120px;height:120px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.5);display:none;pointer-events:none;background:#e9e6f2}
+#dlg .row{margin:0}
+#dlg .row button.on{background:#ff5a3c;color:#fff;border-color:#ff5a3c}
+#lhint{font-size:13px;line-height:1.25;color:var(--muted);margin:0}
+#lc{background:#1b1b22!important;background-image:none!important}
+#dlg .row{gap:6px}
+#dlg .row button{padding:7px 10px;font-size:14px;min-height:40px;flex:1 1 auto}
+#dlg .row .ic{flex:1 1 0;font-size:18px;padding:6px 4px}
+#dlg .row .big{flex:2 1 0}
+@media (max-width:700px){#dlg{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}#dlg .box{border-radius:0;max-width:none;padding:8px}}
 #dlg p{margin:0 0 10px}
 #lc{max-width:100%;touch-action:none;border-radius:8px;cursor:crosshair;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/16px 16px}
 #mon{margin:10px 0}
@@ -211,15 +223,17 @@ select{font:inherit;font-weight:700;padding:10px;border:2px solid var(--line);bo
 </div>
 </div>
 <div class="panel" data-p="cards"><div id="cardsui"></div><div style="color:var(--muted);font-size:.9rem">Заставки показываются при просмотре и в сохранённом видео (перед сценой и после неё), во время записи их нет. Голос и сцена начинаются после начальной заставки; музыка играет и на заставках.</div></div>
-<div class="panel" data-p="proj"><div style="color:var(--muted);font-size:.85rem;margin-bottom:6px">Версия приложения: 44</div>
+<div class="panel" data-p="proj"><div style="color:var(--muted);font-size:.85rem;margin-bottom:6px">Версия приложения: 47</div>
 <div class="row"><label class="field">Формат <select id="fmt"><option value="h">Горизонтальный 16:9 (обычное видео)</option><option value="v">Вертикальный 9:16 (YouTube Shorts)</option></select></label></div><div class="row"><label class="field">Мультик <select id="pjsel"></select></label><input id="pjname" class="cin" placeholder="Название" maxlength="40"><button id="pjren">✎ Переименовать</button><button id="pjadd">＋ Ещё мультик</button><button id="pjdel">🗑 Удалить</button></div>
 <div class="row"><label class="field"><input type="checkbox" id="shon" checked> Тени под героями</label></div>
 <div class="row"><button id="pjsave">📦 Сохранить проект файлом</button><button id="pjload">📂 Открыть проект из файла</button><input id="pjfile" type="file" accept=".json,application/json"><button id="new">Новый проект</button></div><div style="color:var(--muted);font-size:.9rem">Файл проекта можно перенести на другое устройство: герои, фон, запись, музыка и монтаж сохраняются внутри.</div></div>
 </main>
 <div id="dlg" hidden><div class="box">
-  <p>Обведите лицо (или героя целиком) по контуру пальцем или мышкой, одним движением. Потом нажмите «Готово».</p>
-  <canvas id="lc"></canvas>
-  <div class="row" style="justify-content:center"><button id="lok" class="main" disabled>Готово</button><button id="lre">Заново</button><button id="lno">Отмена</button></div>
+  <p id="lhint"></p>
+  <div class="row" style="justify-content:center"><button id="lmfree" class="on">✏ Пальцем</button><button id="lmpts">📍 Точками</button><button id="lhand">✋ Двигать</button></div>
+  <div id="lwrap"><canvas id="lc"></canvas><canvas id="lmag" width="120" height="120"></canvas></div>
+  <div class="row" style="justify-content:center"><button id="lzi" class="ic" title="Ближе">＋</button><button id="lzo" class="ic" title="Дальше">－</button><button id="lfit" class="ic" title="Вся картинка">⤢</button><button id="lundo" class="ic" title="Назад: убрать последнюю точку">↩</button><button id="lre">Заново</button></div>
+  <div class="row" style="justify-content:center"><button id="lok" class="main big" disabled>Готово</button><button id="lno">Отмена</button></div>
 </div></div>
 <div id="imp" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:12px"><div style="background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:16px;max-width:580px;width:100%;max-height:90vh;overflow:auto;padding:16px"><h3 style="margin:0 0 6px">✨ Улучшить ролик</h3><div id="impnote" style="color:var(--muted);margin-bottom:10px"></div><div id="implist"></div><div class="row"><button id="impok" class="main">Применить выбранное</button><button id="impno">Закрыть</button></div></div></div>
 <script>
@@ -1057,6 +1071,37 @@ function impCamPlan(){
   if(zoomed)wide(Math.max(plan[plan.length-1].t+1500,dur-1800));
   return plan.filter(e=>e.t<dur-300);
 }
+
+function impZOrder(evs,t){
+  let o=(zBase&&zBase.length?zBase:chars).filter(c=>chars.includes(c));chars.forEach(c=>{if(!o.includes(c))o.push(c)});
+  for(const e of evs){if(e.t>t)break;const c=chars[e.ci];if(!c)continue;o=o.filter(x=>x!==c);if(e.op==='front')o.push(c);else o.unshift(c)}
+  return o;
+}
+function impBox(c,t){
+  const p=at(c,t),m=mot(c,t);if(!p||m.op<=0)return null;
+  const w=c.s*.8,h=hf(c)*.8,x=p.x+(m.dx||0),y=p.y+(m.dy||0);
+  return{x0:x-w/2,x1:x+w/2,y0:y-h/2,y1:y+h/2,a:w*h};
+}
+/* говорящий герой не должен прятаться за другим героем */
+function impZPlan(){
+  if(!spk.length||chars.length<2||!dur)return[];
+  const M=[];spk.forEach((s,i)=>{const e=i+1<spk.length?spk[i+1].t:dur,l=M[M.length-1];if(l&&l.c===s.c)l.e=e;else M.push({t:s.t,e,c:s.c})});
+  const evs=zEv.slice().sort((a,b)=>a.t-b.t),plan=[];
+  for(const s of M){
+    const c=s.c;if(!c||c.nw||!chars.includes(c))continue;
+    for(let t=s.t+200;t<s.e-200&&plan.length<14;t+=400){
+      const b=impBox(c,t);if(!b)continue;
+      const o=impZOrder(evs,t),ci=o.indexOf(c);let worst=null,wa=0;
+      for(let j=ci+1;j<o.length;j++){
+        const d=o[j];if(d===c||d.nw)continue;const q=impBox(d,t);if(!q)continue;
+        const ox=Math.min(b.x1,q.x1)-Math.max(b.x0,q.x0),oy=Math.min(b.y1,q.y1)-Math.max(b.y0,q.y0);
+        if(ox>0&&oy>0){const a=ox*oy/b.a;if(a>wa){wa=a;worst=d}}
+      }
+      if(wa>.15){const ev={t:Math.max(0,t-100),ci:chars.indexOf(c),op:'front'};plan.push({...ev,over:chars.indexOf(worst),at:t});evs.push(ev);evs.sort((a,b)=>a.t-b.t)}
+    }
+  }
+  return plan;
+}
 function impRebuildCam(){const all=camEv.slice().sort((a,b)=>a.t-b.t);camEv=[];for(const e of all){e.from=camAt(e.t);camEv.push(e)}}
 const sec1=ms=>Math.round(ms/100)/10;
 function impItems(){
@@ -1064,6 +1109,8 @@ function impItems(){
   const byHero=new Map();
   impScanPos().forEach(p=>{const a=byHero.get(p.c)||{ci:p.ci,c:p.c,types:new Set(),lines:[]};a.types.add(p.ty);a.lines.push(IMP_POS[p.ty]+' ('+(p.t0===p.t1?'в '+sec1(p.t0)+' с':'с '+sec1(p.t0)+' по '+sec1(p.t1)+' с')+')');byHero.set(p.c,a)});
   byHero.forEach(a=>it.push({title:'Герой '+(a.ci+1)+': поправить положение на экране',detail:a.lines.join('; ')+'. Передвину так, чтобы герой стоял на земле своего фона и целиком был виден.',pos:{c:a.c,types:a.types}}));
+  const zp=impZPlan();
+  if(zp.length)it.push({title:'Говорящий закрыт другим героем: '+zp.length+' '+(zp.length===1?'раз':'раз(а)'),detail:zp.slice(0,3).map(p=>'герой '+(p.ci+1)+' в '+sec1(p.at)+' с закрыт героем '+(p.over+1)).join('; ')+(zp.length>3?'…':'')+'. Выведу говорящего на передний план, когда он говорит.',z:true});
   const sp=impSndPlan();
   if(sp.length){const cnt={};sp.forEach(x=>cnt[x.id]=(cnt[x.id]||0)+1);
     it.push({title:'Звуки к движениям героев: '+sp.length,detail:Object.keys(cnt).map(id=>{const s=SFX.find(x=>x[0]===id);return (s?s[1]:id)+' ×'+cnt[id]}).join(', ')+'. Добавлю там, где рядом нет другого звука.',snd:sp})}
@@ -1071,6 +1118,9 @@ function impItems(){
   if(st.length)it.push({title:'Шаги, пока герои идут: '+st.length,detail:'Звук шагов через каждую секунду ходьбы.',snd:st});
   const cp=impCamPlan();
   if(cp.length){const z=cp.filter(e=>e.follow).length;it.push({title:'Камера: наездов '+z+', общих планов '+(cp.length-z),detail:'Наезд на говорящего на долгих репликах, потом общий план, чтобы кадр не стоял.',cam:cp})}
+  if(tlBuf){let pr=[];try{pr=findPauses()}catch(e){}
+    if(pr.length){const tot=Math.round(pr.reduce((s,x)=>s+x[1]-x[0],0)/100)/10;
+      it.push({title:'Убрать паузы: '+pr.length+' (всего '+tot+' с)',detail:'Ролик станет короче и бодрее. Если пауза нужна для шутки, снимите эту галочку.',cut:pr})}}
   return it;
 }
 let impList=[];
@@ -1093,7 +1143,7 @@ async function impApply(){
   const sel=impList.filter(x=>x.cb&&x.cb.checked);$('#imp').style.display='none';
   if(!sel.length||mode!=='idle')return;
   hist.push(snap());if(hist.length>10)hist.shift();
-  const perHero=new Map();let nPos=0,nSnd=0,nCam=0;
+  const perHero=new Map();let nPos=0,nSnd=0,nCam=0,nCut=0;const cutItem=sel.find(x=>x.cut);
   sel.forEach(x=>{
     if(x.pos){perHero.set(x.pos.c,x.pos.types);nPos++}
     if(x.snd){x.snd.forEach(e=>sfxEv.push({t:e.t,id:e.id}));nSnd+=x.snd.length}
@@ -1103,9 +1153,12 @@ async function impApply(){
     c.kf=c.kf.map(k=>lyingAt(c,k.t)?k:{...k,...impFix(c,k.t,k.x,k.y,types)});
     const last=c.kf[c.kf.length-1];if(last){c.x=last.x;c.y=last.y;place(c)}
   });
+  const zItem=sel.find(x=>x.z);let nZ=0;
+  if(zItem){const zp=impZPlan();if(zp.length){if(!zBase||!zBase.length)zBase=[...world.children].map(el=>chars.find(c=>c.img===el)).filter(Boolean);zp.forEach(p=>zEv.push({t:p.t,ci:p.ci,op:'front'}));zEv.sort((a,b)=>a.t-b.t);nZ=zp.length}}
   sfxEv.sort((a,b)=>a.t-b.t);if(nCam)impRebuildCam();
+  if(cutItem){const keep=hist.slice();await applyCuts(cutItem.cut);hist.length=0;keep.forEach(h=>hist.push(h));nCut=cutItem.cut.length}
   await tlRefresh();save();
-  const parts=[];if(nPos)parts.push('позиции героев поправлены ('+nPos+')');if(nSnd)parts.push('звуков добавлено: '+nSnd);if(nCam)parts.push('событий камеры: '+nCam);
+  const parts=[];if(nPos)parts.push('позиции героев поправлены ('+nPos+')');if(nSnd)parts.push('звуков добавлено: '+nSnd);if(nCam)parts.push('событий камеры: '+nCam);if(nCut)parts.push('убрано пауз: '+nCut);if(nZ)parts.push('говорящий выведен вперёд: '+nZ);
   say('Готово: '+parts.join(', ')+'. Посмотрите ролик. Если не нравится, нажмите «Отменить».');
 }
 $('#improve').addEventListener('click',impOpen);
@@ -1508,14 +1561,26 @@ function updScript(){const n=scriptLines().length;$('#snext').textContent='⏭ �
 
 /* Облачка из голоса: распознавание речи браузера (лучше всего работает в Chrome) */
 let asr=null,asrOn=false,asrSt=null,asrCi=-1,asrLast='';
+const asrNorm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]/g,'');
+function asrTrim(){
+  const A=txtEv.filter(e=>e.auto&&e.k!=='sub').sort((a,b)=>a.t-b.t);
+  A.forEach((e,i)=>{
+    if(e.d0==null)e.d0=e.dur;let d=e.d0;
+    for(let j=i+1;j<A.length;j++)if(A[j].ci===e.ci){if(A[j].t<e.t+d)d=Math.max(600,A[j].t-e.t-60);break}
+    e.dur=d;
+  });
+}
 function asrPush(txt,start,end,ciArg){
   txt=txt.trim();if(!txt)return;txt=txt[0].toUpperCase()+txt.slice(1);
-  const k=$('#scmode').value,ci=ciArg!=null?ciArg:(asrCi>=0?asrCi:chars.indexOf(speaker)),parts=[],w=txt.split(/\s+/);let cur='';
+  const k=$('#scmode').value,ci=ciArg!=null?ciArg:(asrCi>=0?asrCi:chars.indexOf(speaker));
+  const prev=txtEv.filter(e=>e.auto&&e.t<=start+50).sort((a,b)=>b.t-a.t)[0];
+  if(prev&&start-prev.t<2500){const a=asrNorm(prev.text),b=asrNorm(txt);if(a&&b&&(a===b||a.includes(b)))return;if(a.length>2&&b.includes(a)&&prev.a!=null){prev.text=txt;prev.b=end;return}}
+  const parts=[],w=txt.split(/\s+/);let cur='';
   for(const x of w){if(cur&&(cur+' '+x).length>90){parts.push(cur);cur=x}else cur=cur?cur+' '+x:x}
   if(cur)parts.push(cur);
   const span=Math.max(600,end-start),per=span/parts.length;
-  parts.forEach((p,i)=>txtEv.push({t:Math.max(0,start+i*per),dur:Math.max(1800,per+900),text:p,k,ci:k==='sub'?-1:ci,auto:true}));
-  txtEv.sort((a,b)=>a.t-b.t);
+  parts.forEach((p,i)=>{const dur=Math.max(1800,per+900);txtEv.push({t:Math.max(0,start+i*per),dur,d0:dur,text:p,k,ci:k==='sub'?-1:ci,auto:true,a:start,b:end})});
+  txtEv.sort((a,b)=>a.t-b.t);asrTrim();
 }
 const asrSay=m=>{const e=$('#asrst');if(e)e.textContent=m||''};
 const ASR_ERR={'not-allowed':'Браузер не разрешил доступ к микрофону или к распознаванию речи. Проверьте разрешение для сайта.','service-not-allowed':'Браузер не разрешил распознавание речи.','network':'Нет связи с сервисом распознавания речи. Он работает в Chrome и нужен интернет.','audio-capture':'Не удалось взять микрофон для распознавания (возможно, он занят записью голоса).','language-not-supported':'Русский язык для распознавания не поддерживается.'};
@@ -1574,17 +1639,41 @@ function asrTest(){
   setTimeout(()=>{try{r.stop()}catch(e){}},6000);
 }
 
-/* Облачки по готовой записи (для телефонов, где при записи голоса распознавание глохнет) */
+/* Облачки по готовой записи (для телефонов, где при записи голоса распознавание глохнет).
+   Запись проигрывается из динамика, а распознавание слушает её через микрофон.
+   Пока распознавание перезапускается между фразами, запись стоит на паузе, чтобы не терять слова.
+   После первого прохода приложение находит места, где речь есть, а облачка нет, и пробует ещё раз только их. */
 let apost=null;
 const apFmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function speechSpans(){
+  if(!tlBuf)return null;
+  const d=tlBuf.getChannelData(0),sr=tlBuf.sampleRate,w=Math.floor(sr*.05),N=Math.floor(d.length/w),r=[];
+  for(let i=0;i<N;i++){let s=0;for(let j=i*w;j<(i+1)*w;j+=4)s+=d[j]*d[j];r.push(Math.sqrt(s/(w/4)))}
+  const sorted=[...r].sort((a,b)=>a-b),thr=Math.max(.012,sorted[Math.floor(N*.1)]*3),out=[];
+  let st=-1,lastLoud=-1;
+  for(let i=0;i<=N;i++){
+    const loud=i<N&&r[i]>=thr;
+    if(loud){if(st<0)st=i;lastLoud=i}
+    else if(st>=0&&(i===N||i-lastLoud>=8)){out.push([st*50,(lastLoud+1)*50]);st=-1}
+  }
+  return out.filter(x=>x[1]-x[0]>=300);
+}
+function uncoveredSpans(){
+  const sp=speechSpans();if(!sp)return[];
+  const A=txtEv.filter(e=>e.auto&&e.a!=null);
+  return sp.filter(([s,e])=>{let cov=0;for(const x of A){const lo=Math.max(s,x.a-300),hi=Math.min(e,x.b+300);if(hi>lo)cov+=hi-lo}return cov<(e-s)*.5});
+}
 function apostStop(cancel){
-  const S=apost;if(!S)return;apost=null;S.on=false;clearInterval(S.iv);
-  if(S.st!==null&&S.last&&!cancel){const now=S.au.currentTime*1000;asrPush(S.last,S.st,now,S.ciAt(S.st));S.st=null}
+  const S=apost;if(!S)return;apost=null;S.on=false;clearInterval(S.iv);clearTimeout(S.guard);clearTimeout(S.endGuard);
+  if(S.st!==null&&S.last&&!cancel){asrPush(S.last,S.st,S.au.currentTime*1000,S.ciAt(S.st));S.st=null}
   try{S.r.stop()}catch(e){}try{S.au.pause()}catch(e){}
   $('#asrpost').textContent='🎧 Расставить облачки по записи';
   if(cancel){txtEv=txtEv.filter(e=>!e.auto).concat(S.backup).sort((a,b)=>a.t-b.t);asrSay('Остановлено. Прежние облачки оставлены.');return}
-  const n=txtEv.filter(e=>e.auto).length;txtEv.sort((a,b)=>a.t-b.t);
-  if(n){save();tlRefresh();asrSay('✔ Готово: облачков '+n+'. Нажмите «Смотреть», чтобы проверить.');say('Облачка расставлены по записи. Проверьте в просмотре; лишнее можно вырезать или поправить.')}
+  const n=txtEv.filter(e=>e.auto).length;txtEv.sort((a,b)=>a.t-b.t);asrTrim();
+  const miss=uncoveredSpans();
+  if(n){save();tlRefresh();
+    asrSay('✔ Готово: облачков '+n+(S.pass>1?' (проходов: '+S.pass+')':'')+'.'+(miss.length?' Есть места, где речь слышна, а облачка нет: '+miss.length+' (например, в '+apFmt(miss[0][0]/1000)+'). Их можно добавить вручную кнопкой «Облачко».':'')+' Нажмите «Смотреть», чтобы проверить.');
+    say('Облачка расставлены по записи. Проверьте в просмотре; лишнее можно вырезать или поправить.')}
   else asrSay('Облачков не получилось: ничего не распозналось. Прибавьте громкость телефона до максимума, уберите наушники и попробуйте в тишине.');
 }
 function asrPostStart(){
@@ -1597,15 +1686,39 @@ function asrPostStart(){
   const backup=txtEv.filter(e=>e.auto);txtEv=txtEv.filter(e=>!e.auto);
   const am=$('#asrm').value,phrase=am==='phr'||(am==='auto'&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));
   const au=new Audio(audioURL);au.volume=1;
+  const total=tlBuf?tlBuf.duration:dur/1000;
   const r=new SR();r.lang='ru-RU';r.continuous=!phrase;r.interimResults=true;
   const ciAt=t=>{let c=null;for(const s of spk)if(s.t<=t)c=s.c;const i=chars.indexOf(c||speaker);return i>=0?i:0};
-  const S={au,r,on:true,st:null,last:'',began:false,tries:0,ciAt,backup};apost=S;
+  const S={au,r,on:true,st:null,last:'',tries:0,ciAt,backup,spans:[[0,total]],si:0,pass:1,wait:true,ending:false,lastHeard:0,total};apost=S;
   $('#asrpost').textContent='■ Остановить расстановку';
   say('Сделайте громкость телефона побольше, уберите наушники и не шумите: запись заиграет из динамика, а распознавание послушает её через микрофон.');
   asrSay('🎧 Запускаю распознавание…');
-  r.onaudiostart=()=>{if(!S.began){S.began=true;au.currentTime=0;au.play().catch(()=>asrSay('⚠ Браузер не дал проиграть запись. Нажмите кнопку ещё раз.'))}};
-  r.onresult=e=>{
+  const flush=()=>{if(S.st!==null&&S.last){asrPush(S.last,S.st,au.currentTime*1000,ciAt(S.st));S.st=null;S.last=''}};
+  const startSpan=()=>{
+    if(!S.on)return;const sp=S.spans[S.si];
+    S.ending=false;S.wait=true;S.st=null;S.last='';S.lastHeard=sp[0];S.tries=0;
+    try{au.pause();au.currentTime=sp[0]}catch(e){}
+    try{r.start()}catch(e){if(++S.tries<6)setTimeout(startSpan,400);else apostStop(false)}
+  };
+  const roundDone=()=>{
     if(!S.on)return;
+    const miss=uncoveredSpans();
+    if(miss.length&&S.pass<3&&miss.length<=14){S.pass++;S.spans=miss.map(([a,b])=>[Math.max(0,a/1000-.6),Math.min(total,b/1000+.4)]);S.si=0;startSpan()}
+    else apostStop(false);
+  };
+  const nextSpan=()=>{if(!S.on)return;S.si++;if(S.si<S.spans.length)setTimeout(startSpan,250);else roundDone()};
+  const endSpan=()=>{
+    if(S.ending||!S.on)return;S.ending=true;au.pause();
+    try{r.stop()}catch(e){}
+    S.endGuard=setTimeout(()=>{if(S.on&&S.ending){flush();nextSpan()}},2500);
+  };
+  r.onaudiostart=()=>{
+    if(!S.wait)return;S.wait=false;clearTimeout(S.guard);
+    au.currentTime=Math.max(S.spans[S.si][0],S.lastHeard-.3);
+    au.play().catch(()=>asrSay('⚠ Браузер не дал проиграть запись. Нажмите кнопку ещё раз.'));
+  };
+  r.onresult=e=>{
+    if(!S.on)return;S.lastHeard=au.currentTime;
     for(let i=e.resultIndex;i<e.results.length;i++){
       const res=e.results[i],now=au.currentTime*1000;
       if(S.st===null)S.st=Math.max(0,now-500);
@@ -1616,19 +1729,22 @@ function asrPostStart(){
   };
   r.onerror=ev=>{if(asrErr(ev.error,true)){apostStop(true)}};
   r.onend=()=>{
-    if(!S.on)return;
-    if(S.st!==null&&S.last){asrPush(S.last,S.st,au.currentTime*1000,ciAt(S.st));S.st=null;S.last=''}
-    if(au.ended)return;
-    const go=()=>{if(!S.on||au.ended)return;try{r.start()}catch(e){if(++S.tries<6)setTimeout(go,400);else apostStop(false)}};
-    setTimeout(go,phrase?120:250);
+    if(!S.on)return;flush();
+    if(S.ending){clearTimeout(S.endGuard);S.ending=false;nextSpan();return}
+    au.pause();S.wait=true;
+    const go=()=>{if(!S.on||S.ending)return;try{r.start()}catch(e){if(++S.tries<6)setTimeout(go,400);else apostStop(false)}};
+    setTimeout(go,phrase?150:250);
+    clearTimeout(S.guard);S.guard=setTimeout(()=>{if(S.on&&S.wait&&!S.ending){S.wait=false;au.play().catch(()=>{})}},3500);
   };
-  au.onended=()=>setTimeout(()=>{if(apost===S)apostStop(false)},1800);
   S.iv=setInterval(()=>{
     if(!S.on)return;
-    if(S.began&&au.paused&&!au.ended)au.play().catch(()=>{});
-    if(isFinite(au.duration))asrSay('🎧 Слушаю запись… '+apFmt(au.currentTime)+' из '+apFmt(au.duration)+(S.st===null?'':'  💬'));
-  },700);
-  try{r.start()}catch(e){asrSay('⚠ Не удалось запустить распознавание: '+(e&&e.message||e));apostStop(true)}
+    if(!S.wait&&!S.ending){
+      if(au.ended||au.currentTime>=S.spans[S.si][1]-.05){endSpan();return}
+      if(au.paused)au.play().catch(()=>{});
+    }
+    asrSay('🎧 Слушаю запись… '+apFmt(au.currentTime)+' из '+apFmt(S.total)+(S.pass>1?' (повтор пропущенных мест, проход '+S.pass+')':'')+(S.wait?' · жду распознавание':'')+(S.st===null?'':'  💬'));
+  },200);
+  startSpan();
 }
 $('#asrpost').addEventListener('click',asrPostStart);
 $('#asrtest').addEventListener('click',asrTest);
@@ -1675,33 +1791,107 @@ $('#bgsel').innerHTML='<option value="">Просто цвет</option>'+BG.map(b
 $('#bgsel').addEventListener('change',e=>{const v=e.target.value;if(v==='img'){$('#bgfile').click();return}setBg(v)});
 $('#bgfile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)setBg('img',f);else $('#bgsel').value=bgId});
 let L=null;
+const LHINT={free:'Обведите героя одним движением. Двумя пальцами можно приблизить и подвинуть картинку.',pts:'Поставьте палец на край: появится лупа. Подвиньте точно и отпустите, точка встанет.'};
+function lFit(){if(!L)return;const w=$('#lwrap'),c=$('#lc'),d=Math.min(2,devicePixelRatio||1);L.dpr=d;L.cw=Math.max(120,w.clientWidth);L.ch=Math.max(120,w.clientHeight);c.width=Math.round(L.cw*d);c.height=Math.round(L.ch*d)}
+function lView0(){const s=Math.min(L.cw/L.iw,L.ch/L.ih)*.97;L.fit=s;L.s=s;L.ox=(L.cw-L.iw*s)/2;L.oy=(L.ch-L.ih*s)/2}
+const l2i=p=>[(p[0]-L.ox)/L.s,(p[1]-L.oy)/L.s];
+const lPos=e=>{const r=$('#lc').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const lPath=(g,P,close)=>{P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(close)g.closePath()};
+function lOkState(){$('#lok').disabled=!L||(L.mode==='free'?!L.done:L.pts.length<3)}
 function lassoDraw(){
-  if(!L)return;const g=L.cv.getContext('2d'),W=L.cv.width,H=L.cv.height,P=L.pts;
-  g.clearRect(0,0,W,H);g.drawImage(L.im,0,0,W,H);
-  if(P.length<2)return;
-  const path=close=>{P.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(close)g.closePath()};
-  if(L.done){g.save();g.fillStyle='rgba(20,16,32,.65)';g.beginPath();g.rect(0,0,W,H);path(true);g.fill('evenodd');g.restore()}
-  g.beginPath();path(L.done);g.lineWidth=3;g.strokeStyle='#fff';g.stroke();
-  g.beginPath();path(L.done);g.lineWidth=1.5;g.strokeStyle='#ff5a3c';g.stroke();
+  if(!L)return;const c=$('#lc'),g=c.getContext('2d'),d=L.dpr;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
+  g.setTransform(d*L.s,0,0,d*L.s,d*L.ox,d*L.oy);
+  g.fillStyle='#e9e6f2';g.fillRect(0,0,L.iw,L.ih);
+  try{g.drawImage(L.im,0,0,L.iw,L.ih)}catch(e){}
+  const P=L.pts.slice();if(L.tent)P.push(L.tent);const u=1/L.s;
+  if(P.length>=2){
+    const closed=L.done||(L.mode==='pts'&&P.length>=3);
+    if(closed){g.save();g.fillStyle='rgba(20,16,32,.62)';g.beginPath();g.rect(0,0,L.iw,L.ih);lPath(g,P,true);g.fill('evenodd');g.restore()}
+    g.lineJoin='round';g.beginPath();lPath(g,P,closed);g.lineWidth=3.5*u;g.strokeStyle='#fff';g.stroke();
+    g.beginPath();lPath(g,P,closed);g.lineWidth=1.6*u;g.strokeStyle='#ff5a3c';g.stroke();
+  }
+  if(L.mode==='pts')P.forEach(([x,y],i)=>{g.beginPath();g.arc(x,y,(i===P.length-1&&L.tent?6:4)*u,0,7);g.fillStyle=i===0?'#3cff8a':'#fff';g.fill();g.lineWidth=1.5*u;g.strokeStyle='#ff5a3c';g.stroke()});
 }
-function closeLasso(){$('#dlg').hidden=true;L=null}
-function lp(e){const r=L.cv.getBoundingClientRect();return[(e.clientX-r.left)*L.cv.width/r.width,(e.clientY-r.top)*L.cv.height/r.height]}
+function lMag(p){
+  const m=$('#lmag');if(!p){m.style.display='none';return}
+  const S=m.width,z=L.s*3,g=m.getContext('2d'),sx=L.ox+p[0]*L.s,sy=L.oy+p[1]*L.s;
+  m.style.display='block';m.style.left=((sx<170&&sy<170)?(L.cw-S-14):8)+'px';
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,S,S);g.save();g.beginPath();g.arc(S/2,S/2,S/2-2,0,7);g.clip();
+  g.fillStyle='#e9e6f2';g.fillRect(0,0,S,S);g.setTransform(z,0,0,z,S/2-p[0]*z,S/2-p[1]*z);
+  try{g.drawImage(L.im,0,0,L.iw,L.ih)}catch(e){}
+  const P=L.pts.slice();if(L.tent)P.push(L.tent);
+  if(P.length>=2){g.beginPath();lPath(g,P,L.done);g.lineWidth=2/z;g.strokeStyle='#ff5a3c';g.stroke()}
+  g.restore();g.setTransform(1,0,0,1,0,0);g.strokeStyle='rgba(0,0,0,.85)';g.lineWidth=1.2;g.beginPath();g.moveTo(S/2-11,S/2);g.lineTo(S/2+11,S/2);g.moveTo(S/2,S/2-11);g.lineTo(S/2,S/2+11);g.stroke();
+}
+function lSetMode(m){
+  if(!L)return;L.mode=m;L.pts=[];L.done=false;L.tent=null;
+  $('#lmfree').classList.toggle('on',m==='free');$('#lmpts').classList.toggle('on',m==='pts');$('#lhint').textContent=LHINT[m];lOkState();lassoDraw();
+}
+function lZoomAt(cx,cy,k){
+  const ip=l2i([cx,cy]),ns=Math.max(L.fit*.8,Math.min(L.fit*12,L.s*k));L.s=ns;L.ox=cx-ip[0]*ns;L.oy=cy-ip[1]*ns;lassoDraw();
+}
+function closeLasso(){$('#dlg').hidden=true;L=null;lMag(null)}
 $('#lasso').addEventListener('click',()=>{
   if(!sel||mode!=='idle')return;
   const im=sel.img,iw=im.naturalWidth||200,ih=im.naturalHeight||200;
-  const k=Math.min(1,Math.min(innerWidth-48,720)/iw,(innerHeight*.6)/ih);
-  const cv=$('#lc');cv.width=Math.max(50,Math.round(iw*k));cv.height=Math.max(50,Math.round(ih*k));
-  L={cv,im,iw,ih,pts:[],done:false,down:false};
-  $('#lok').disabled=true;$('#dlg').hidden=false;lassoDraw();
+  L={im,iw,ih,pts:[],done:false,mode:'free',hand:false,ptrs:new Map(),tent:null,drawing:false,placing:false,pan:null,pinch:null};
+  $('#lhand').classList.remove('on');$('#dlg').hidden=false;
+  requestAnimationFrame(()=>{if(!L)return;lFit();lView0();lSetMode('free')});
 });
-$('#lc').addEventListener('pointerdown',e=>{if(!L)return;e.preventDefault();L.cv.setPointerCapture(e.pointerId);L.pts=[lp(e)];L.done=false;L.down=true;$('#lok').disabled=true;lassoDraw()});
-$('#lc').addEventListener('pointermove',e=>{if(L&&L.down){L.pts.push(lp(e));lassoDraw()}});
-$('#lc').addEventListener('pointerup',e=>{if(L&&L.down){L.down=false;if(L.pts.length>=8){L.done=true;$('#lok').disabled=false}else L.pts=[];lassoDraw()}});
-$('#lre').addEventListener('click',()=>{if(!L)return;L.pts=[];L.done=false;$('#lok').disabled=true;lassoDraw()});
+const lcEl=$('#lc');
+function lStartPinch(){
+  if(L.drawing){L.pts=L.prev;L.done=L.prevDone;L.drawing=false}
+  L.placing=false;L.tent=null;L.pan=null;lMag(null);
+  const a=[...L.ptrs.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1;
+  L.pinch={d0:d,s0:L.s,ip:l2i([(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2])};lOkState();lassoDraw();
+}
+function lDoPinch(){
+  const a=[...L.ptrs.values()];if(a.length<2)return;
+  const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,mx=(a[0][0]+a[1][0])/2,my=(a[0][1]+a[1][1])/2;
+  const ns=Math.max(L.fit*.8,Math.min(L.fit*12,L.pinch.s0*d/L.pinch.d0));L.s=ns;L.ox=mx-L.pinch.ip[0]*ns;L.oy=my-L.pinch.ip[1]*ns;lassoDraw();
+}
+lcEl.addEventListener('pointerdown',e=>{
+  if(!L)return;e.preventDefault();try{lcEl.setPointerCapture(e.pointerId)}catch(x){}
+  const p=lPos(e);L.ptrs.set(e.pointerId,p);
+  if(L.ptrs.size===2){lStartPinch();return}
+  if(L.ptrs.size>2)return;
+  if(L.hand){L.pan={ox:L.ox,oy:L.oy,sx:p[0],sy:p[1]};return}
+  if(L.mode==='free'){L.prev=L.pts.slice();L.prevDone=L.done;L.pts=[l2i(p)];L.done=false;L.drawing=true;lMag(L.pts[0])}
+  else{L.tent=l2i(p);L.placing=true;lMag(L.tent)}
+  lOkState();lassoDraw();
+});
+lcEl.addEventListener('pointermove',e=>{
+  if(!L||!L.ptrs.has(e.pointerId))return;const p=lPos(e);L.ptrs.set(e.pointerId,p);
+  if(L.pinch){lDoPinch();return}
+  if(L.pan){L.ox=L.pan.ox+p[0]-L.pan.sx;L.oy=L.pan.oy+p[1]-L.pan.sy;lassoDraw();return}
+  if(L.drawing){const q=l2i(p),l=L.pts[L.pts.length-1];if(Math.hypot((q[0]-l[0])*L.s,(q[1]-l[1])*L.s)>1.5)L.pts.push(q);lMag(q);lassoDraw()}
+  else if(L.placing){L.tent=l2i(p);lMag(L.tent);lassoDraw()}
+});
+function lUp(e){
+  if(!L||!L.ptrs.has(e.pointerId))return;L.ptrs.delete(e.pointerId);
+  if(L.pinch){if(L.ptrs.size<2)L.pinch=null;return}
+  lMag(null);
+  if(L.pan){L.pan=null;lassoDraw();return}
+  if(L.drawing){L.drawing=false;if(L.pts.length>=8)L.done=true;else{L.pts=L.prev;L.done=L.prevDone}}
+  else if(L.placing){L.placing=false;if(L.tent)L.pts.push(L.tent);L.tent=null}
+  lOkState();lassoDraw();
+}
+lcEl.addEventListener('pointerup',lUp);lcEl.addEventListener('pointercancel',lUp);
+lcEl.addEventListener('wheel',e=>{if(!L)return;e.preventDefault();const p=lPos(e);lZoomAt(p[0],p[1],e.deltaY<0?1.18:1/1.18)},{passive:false});
+$('#lzi').addEventListener('click',()=>{if(L)lZoomAt(L.cw/2,L.ch/2,1.5)});
+$('#lzo').addEventListener('click',()=>{if(L)lZoomAt(L.cw/2,L.ch/2,1/1.5)});
+$('#lfit').addEventListener('click',()=>{if(L){lView0();lassoDraw()}});
+$('#lhand').addEventListener('click',()=>{if(!L)return;L.hand=!L.hand;$('#lhand').classList.toggle('on',L.hand)});
+$('#lmfree').addEventListener('click',()=>lSetMode('free'));
+$('#lmpts').addEventListener('click',()=>lSetMode('pts'));
+$('#lundo').addEventListener('click',()=>{if(!L)return;if(L.mode==='pts'&&L.pts.length){L.pts.pop()}else{L.pts=[];L.done=false}lOkState();lassoDraw()});
+$('#lre').addEventListener('click',()=>{if(!L)return;L.pts=[];L.done=false;L.tent=null;lOkState();lassoDraw()});
 $('#lno').addEventListener('click',closeLasso);
+addEventListener('resize',()=>{if(L){lFit();lView0();lassoDraw()}});
 $('#lok').addEventListener('click',()=>{
-  if(!L||!L.done)return;
-  const k=L.iw/L.cv.width,P=L.pts.map(p=>[p[0]*k,p[1]*k]);
+  if(!L||L.pts.length<3||(L.mode==='free'&&!L.done))return;
+  const P=L.pts.map(p=>[p[0],p[1]]);
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   P.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});
   x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(L.iw,Math.ceil(x1));y1=Math.min(L.ih,Math.ceil(y1));
@@ -2112,7 +2302,7 @@ async function applyCuts(ranges){
   dur=Math.max(0,dur-tot);
   await tlRefresh();save();
 }
-function findPauses(){
+function findPausesRaw(){
   const d=tlBuf.getChannelData(0),sr=tlBuf.sampleRate,w=Math.floor(sr*.05),N=Math.floor(d.length/w),r=[];
   for(let i=0;i<N;i++){let s=0;for(let j=i*w;j<(i+1)*w;j+=4)s+=d[j]*d[j];r.push(Math.sqrt(s/(w/4)))}
   const sorted=[...r].sort((a,b)=>a-b),thr=Math.max(.012,sorted[Math.floor(N*.1)]*3),out=[];
@@ -2122,6 +2312,42 @@ function findPauses(){
     if(!q&&st>=0){const a=st*50,b=i*50;if(b-a>=900)out.push([a+200,b-200]);st=-1}}
   return out;
 }
+/* Движение — это не пауза: пока едет фон (ходьба), прыгает или качается герой, идёт драка, тряска или герой перетаскивается, тишину не вырезаем */
+const MV_DUR={appear:900,fall:1700,wow:900,jump:700,nod:800,run:1300,down:900,up:550,laugh:1400,sway:2000,spin:800,hide:400,peek:550,lunge:850};
+function actionSpans(){
+  const A=[];
+  chars.forEach(c=>{
+    (c.mv||[]).forEach(m=>{const d=MV_DUR[m.type];if(d)A.push([m.t,m.t+d])});
+    for(let i=1;i<c.kf.length;i++){const a=c.kf[i-1],b=c.kf[i];if(b.t-a.t<1500&&Math.hypot(b.x-a.x,b.y-a.y)>.004)A.push([a.t,b.t])}
+  });
+  for(let i=0;i<scEv.length;i++){const e=scEv[i];if(e.v){const end=i+1<scEv.length?scEv[i+1].t:dur;A.push([e.t,end+500])}}
+  fxEv.forEach(e=>{if(e.dur>0)A.push([e.t,e.t+e.dur])});
+  shakes.forEach(t=>A.push([t,t+600]));
+  A.sort((a,b)=>a[0]-b[0]);
+  const M=[];for(const x of A){const l=M[M.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else M.push([x[0],x[1]])}
+  return M;
+}
+function subActions(pauses){
+  const act=actionSpans(),res=[];
+  for(const [a0,b0] of pauses){
+    let pieces=[[a0,b0,false,false]];
+    for(const [x,y] of act){
+      const nxt=[];
+      for(const [p,q,l,r] of pieces){
+        if(y<=p||x>=q){nxt.push([p,q,l,r]);continue}
+        if(x>p)nxt.push([p,x,l,true]);
+        if(y<q)nxt.push([y,q,true,r]);
+      }
+      pieces=nxt;
+    }
+    for(const [p,q,l,r] of pieces){
+      if(!l&&!r){res.push([p,q]);continue}
+      const pp=p+(l?150:0),qq=q-(r?150:0);if(qq-pp>=500)res.push([pp,qq]);
+    }
+  }
+  return res;
+}
+function findPauses(raw){const r=findPausesRaw();return raw?r:subActions(r)}
 $('#cutsel').addEventListener('click',async()=>{
   if(!selR||mode!=='idle')return;
   const r=[selR.slice()];await applyCuts(r);say('Вырезано. Нажмите «Смотреть», чтобы проверить. Если не понравилось, «Отменить».');
@@ -2130,7 +2356,7 @@ $('#autop').addEventListener('click',async()=>{
   if(mode!=='idle')return;
   if(!tlBuf){say('Автоматически убрать паузы можно, только если записан голос. Для записи без голоса выделите кусок вручную.');return}
   const r=findPauses();
-  if(!r.length){say('Длинных пауз не нашёл. Можно выделить кусок вручную.');return}
+  if(!r.length){say(findPauses(true).length?'Пауз, которые можно убрать, нет: тишина есть только там, где герои двигаются, а это не пауза. Если всё же хотите её убрать, выделите кусок вручную.':'Длинных пауз не нашёл. Можно выделить кусок вручную.');return}
   const tot=Math.round(r.reduce((s,x)=>s+x[1]-x[0],0)/100)/10;
   await applyCuts(r);
   say('Убрано пауз: '+r.length+', всего '+tot+' с. Если не понравилось, нажмите «Отменить».');
